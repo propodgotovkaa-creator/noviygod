@@ -12,7 +12,7 @@ document.body.style.setProperty('--backdrop', 'url("' + art.src + '")');
 // Coordinates in the original painting. Camera = source left, top and magnification.
 const homes = [
   {
-    name:'Запутанная гирлянда', tip:'Найди светящийся выключатель. Проследи за его проводом и нажми на нужную лампочку.',
+    name:'Запутанная гирлянда',
     camera:[87,0,2], door:[443,327], center:[390,230,265],
     edge:[[183,220],[271,136],[269,33],[340,32],[346,95],[440,12],[577,239],[556,387],[222,406],[222,302]],
     windows:[[278,313,46],[433,154,70],[441,311,43]], path:[[424,540],[443,489],[492,443],[493,414],[452,390]],
@@ -89,13 +89,13 @@ function openHouse(h,keyboard) {
   scene.style.setProperty('--y',-Math.min(y*z,H*(z-1))/H*100+'%');
   visit.classList.toggle('left',(h.center[0]-x)*z>W/2);
   $('#name').textContent=h.name;
-  $('#tip').textContent=h.tip;
-  $('#play').hidden = h!==homes[0];
-  visit.hidden=false;
-  visit.inert=false;
+  $('#tip').textContent=h.tip||'';
+  visit.hidden=h===homes[0];
+  visit.inert=visit.hidden;
   visit.getBoundingClientRect();
   stage.classList.add('inside');
-  (h===homes[0]?$('#play'):back).focus({preventScroll:true});
+  if(h===homes[0]) openGarland();
+  else back.focus({preventScroll:true});
   nav.inert=true;
   refresh();
 }
@@ -113,6 +113,7 @@ function leaveHouse() {
 }
 back.onclick=leaveHouse;
 document.addEventListener('keydown', e=>{
+  if ($('#rules').open) return;
   if (e.key==='Escape') leaveHouse();
   if (!active && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
     e.preventDefault();

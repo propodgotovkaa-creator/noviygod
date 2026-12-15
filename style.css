@@ -44,10 +44,8 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 /* Garland workshop */
 #award{width:4.65%;height:auto;left:23.53%;top:10.9%;filter:drop-shadow(0 .12em .14em #643912aa)}
 .porcelain{font-size:calc(1.9 * var(--u));padding:.7em 1.65em;color:var(--cream);background:linear-gradient(#385384,#142349)}
-#play{display:block;min-width:65%;margin:0 auto .3em;color:#452609;background:linear-gradient(#fff2c4,#f0bc65)}
-#play:not([hidden])+#back,#again{font-size:calc(1.58 * var(--u));color:var(--cream);padding:.8em 1em;box-shadow:none;border:none;background:none}
-#play:not([hidden])+#back:hover,#again:hover{text-decoration:underline}
-#visit:has(#play:not([hidden])) p{margin-bottom:1.25em}
+#again{font-size:calc(1.58 * var(--u));color:var(--cream);padding:.8em 1em}
+#again:hover,#return:hover{text-decoration:underline}
 .porcelain:hover{filter:brightness(1.1)}
 .porcelain:active{scale:.96}
 #workshop,#field,#cords,#reward{position:absolute;inset:0;width:100%;height:100%}
@@ -77,7 +75,7 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 @media(hover:hover){.lamp:not(:disabled):hover{scale:1.04;transition:scale .2s}}
 #reward{display:grid;place-items:center;animation:appear .42s ease both;background:radial-gradient(ellipse closest-side,#0d15364f,transparent)}
 #reward>div{position:relative;text-align:center;min-width:34%;padding:calc(3 * var(--u)) calc(3.5 * var(--u)) calc(1.65 * var(--u));border-radius:1.2em;border:.11em solid #e4b975;color:var(--cream);background:radial-gradient(ellipse at top,#38527d,#101e3d);box-shadow:0 .4em 1.2em #41250569,inset 0 0 0 .15em #142746,inset 0 0 0 .19em #b78d54}
-#prize{position:absolute;left:50%;transform:translateX(-50%);top:calc(-5.1 * var(--u));height:calc(7.5 * var(--u));width:auto;filter:drop-shadow(0 .1em .3em #ffb95a99)}
+#prize,.crest{position:absolute;left:50%;transform:translateX(-50%);top:calc(-5.1 * var(--u));height:calc(7.5 * var(--u));width:auto;filter:drop-shadow(0 .1em .3em #ffb95a99)}
 #praise{font-size:calc(2.9 * var(--u));margin-bottom:.55em}
 #next{color:var(--ink);background:linear-gradient(#fffbeb,#f0d9bc);min-width:65%}
 #again{display:block;margin:.35em auto -.4em}
@@ -86,3 +84,24 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 @keyframes beacon{50%{box-shadow:0 0 1.05em .34em #ffb71b;filter:brightness(1.18)}}
 @keyframes shake{25%{rotate:6deg}50%{rotate:-5deg}75%{rotate:3deg}100%{rotate:0deg}}
 @media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
+
+.tools,.actions{display:flex;align-items:center;gap:.5em}
+#help{width:2.05em;aspect-ratio:1;padding:0;font-size:calc(1.85 * var(--u))}
+#help:disabled{opacity:.65;cursor:default}
+#rules{margin:auto;overflow:visible;width:calc(53 * var(--u));max-width:none;max-height:none;
+  padding:calc(3.4 * var(--u)) calc(3.7 * var(--u)) calc(2.5 * var(--u));
+  border:.12em solid #efc781;border-radius:1.6em;
+  color:var(--ink);background:radial-gradient(ellipse at top,#fffdf4,#fae7d7);
+  box-shadow:0 .55em 2.2em #10112675,inset 0 0 0 .22em #263e68,inset 0 0 0 .30em #c49754}
+#rules[open]{animation:unfold .4s ease both}
+#rules::backdrop{background:#0d1738a3;backdrop-filter:blur(2px)}
+#rules h2{text-align:center;font-size:calc(3.15 * var(--u))}
+#steps{list-style:none;margin:1.15em auto 1.3em;padding:0;counter-reset:steps;font-size:calc(1.76 * var(--u))}
+#steps li{display:flex;align-items:center;gap:.8em;line-height:1.33;counter-increment:steps}
+#steps li+li{margin-top:.8em}
+#steps li:before{content:counter(steps);flex:none;display:grid;place-items:center;color:var(--cream);background:linear-gradient(#345587,#172947);width:1.72em;aspect-ratio:1;border:.08em solid #d7a65c;border-radius:50%}
+.actions{justify-content:center;gap:1.3em}
+#return{font-size:calc(1.54 * var(--u));padding:.7em .3em}
+#rules button:focus-visible{outline-color:var(--ink)}
+@keyframes unfold{from{opacity:0;translate:0 4%;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+@media(prefers-reduced-motion:reduce){#rules[open]{animation:none}}

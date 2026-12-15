@@ -24,7 +24,6 @@
         <div class="ornament" aria-hidden="true"></div>
         <h2 id="name"></h2>
         <p id="tip"></p>
-        <button id="play" class="porcelain" hidden>Играть</button>
         <button id="back">На площадь</button>
       </div>
     </section>
@@ -33,13 +32,29 @@
       <div class="bar">
         <button id="leave" class="porcelain">На площадь</button>
         <h2>Запутанная гирлянда</h2>
-        <span id="round"></span>
+        <div class="tools">
+          <span id="round"></span>
+          <button id="help" class="porcelain" aria-label="Как играть" aria-haspopup="dialog">?</button>
+        </div>
       </div>
       <div id="field">
         <svg id="cords" viewBox="0 0 1672 941" aria-hidden="true"></svg>
         <div id="switches"></div>
         <div id="lamps"></div>
       </div>
+      <dialog id="rules" aria-labelledby="ruleTitle" aria-describedby="steps">
+        <img class="crest" src="assets/star.webp" alt="">
+        <h2 id="ruleTitle">Как играть</h2>
+        <ol id="steps">
+          <li>Найди светящийся выключатель.</li>
+          <li>Проследи глазами за проводом от выключателя до лампочки.</li>
+          <li>Нажми на эту лампочку. Продолжай, пока не зажжётся вся гирлянда!</li>
+        </ol>
+        <div class="actions">
+          <button id="play" class="porcelain" autofocus>Начать игру</button>
+          <button id="return">На площадь</button>
+        </div>
+      </dialog>
       <span id="feedback" role="status"></span>
       <div id="reward" hidden>
         <div>

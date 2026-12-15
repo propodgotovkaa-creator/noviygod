@@ -1,6 +1,7 @@
 'use strict';
 const workshop=$('#workshop'), play=$('#play'), field=$('#field'), reward=$('#reward');
 const cords=$('#cords'), switches=$('#switches'), lamps=$('#lamps');
+const rules=$('#rules'), help=$('#help');
 const saveKey='noviygod.garland.v1';
 let progress={round:0,step:0,won:false};
 try {
@@ -11,8 +12,7 @@ try {
 } catch { /* Private browsing may only allow in-memory progress. */ }
 
 function syncProgress() {
-  const {round,step,won}=progress;
-  play.textContent=round||step?'Продолжить · '+(round+1)+' из 8':won?'Сыграть ещё':'Играть';
+  const {won}=progress;
   $('#award').hidden=!won;
   if (won) homes[0].button.setAttribute('aria-label',homes[0].name+' — пройдено');
 }
@@ -52,6 +52,7 @@ function part(parent,tag,style,x) {
   return node;
 }
 function drawRound() {
+  help.disabled=false;
   roundIndex=progress.round;
   step=progress.step;
   plan=wirePlan(roundIndex);
@@ -97,7 +98,7 @@ function sendLight(index,onFinish){
   pulse.setAttribute('visibility','visible');
   const startTime=performance.now();
   function travel(time){
-    const fraction=Math.max(0,Math.min(1,(time-startTime)/Math.min(1250,560+length*.38)));
+    const fraction=Math.max(0,Math.min(1,(time-startTime)/Math.min(2100,560+length*.48)));
     const p=route.getPointAtLength(fraction*length);
     for (const node of [halo,spark]) {
       node.setAttribute('cx',p.x);
@@ -115,7 +116,7 @@ function sendLight(index,onFinish){
   travel(startTime);
 }
 function answer(i) {
-  if (busy || workshop.hidden || lamps.children[i].disabled) return;
+  if (busy || rules.open || workshop.hidden || lamps.children[i].disabled) return;
   const startIndex=plan.order[step], selectedLamp=lamps.children[i];
   if (plan.wires[startIndex].end!==i) {
     selectedLamp.classList.remove('wrong');
@@ -125,6 +126,7 @@ function answer(i) {
     return;
   }
   busy=true;
+  help.disabled=true;
   const keyboard=selectedLamp.matches(':focus-visible');
   const last=step+1===plan.order.length;
   const finished=last && roundIndex===7;
@@ -138,6 +140,7 @@ function answer(i) {
       celebration=setTimeout(()=>showReward(finished),reduced.matches?0:740);
     } else {
       busy=false;
+      help.disabled=false;
       promptSwitch();
       if(keyboard) lamps.querySelector(':enabled').focus({preventScroll:true});
     }
@@ -153,16 +156,34 @@ function showReward(finished) {
   reward.hidden=false;
   $('#next').focus({preventScroll:true});
 }
-play.onclick=()=>{
-  if(active!==homes[0] || !workshop.hidden) return;
-  visit.inert=true;
+function openGarland(){
   workshop.hidden=false;
   start();
+  prepareRound();
+}
+function prepareRound(){
   drawRound();
-  $('#leave').focus({preventScroll:true});
+  showRules(true);
+}
+function showRules(initial){
+  const resume=progress.round||progress.step;
+  play.textContent=initial?(resume?'Продолжить игру':'Начать игру'):'Вернуться к игре';
+  field.inert=true;
+  rules.oncancel=e=>{e.preventDefault();if(initial)leaveHouse();else play.click();};
+  rules.showModal();
+  play.focus({preventScroll:true});
+}
+play.onclick=()=>{
+  const keyboard=play.matches(":focus-visible");
+  rules.close();
+  field.inert=false;
+  if(keyboard) lamps.querySelector(':enabled')?.focus({preventScroll:true});
 };
+help.onclick=()=>showRules(false);
+
+$('#return').onclick=leaveHouse;
 $('#leave').onclick=leaveHouse;
-$('#again').onclick=drawRound;
+$('#again').onclick=prepareRound;
 lamps.addEventListener('animationend',e=>e.target.classList.remove('wrong'));
 lamps.addEventListener('click',e=>{
   if(reduced.matches && e.target.classList.contains('wrong')){
@@ -173,6 +194,7 @@ lamps.addEventListener('click',e=>{
 function closeGarland(){
   cancelAnimationFrame(animation);
   clearTimeout(celebration);
+  if(rules.open) rules.close();
   workshop.hidden=true;
   start();
 }
