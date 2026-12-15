@@ -13,28 +13,61 @@
     [[5,0],[7,68],[9,141],[12,202],[4,277]],
     [[3,20],[0,76],[6,137],[15,195],[1,250],[10,305]],
     [[8,335],[5,32],[13,88],[9,156],[4,218],[7,281]],
-    [[14,0],[11,49],[0,101],[6,154],[12,207],[10,257],[2,312]],
-    [[4,339],[1,24],[9,69],[3,114],[5,159],[0,204],[8,249],[2,294]]
   ];
-  const key='noviygod.wreath.v1';
-  let state={round:0,placed:[],won:false};
-  try {
-    const saved=JSON.parse(localStorage.getItem(key));
-    if (saved && Number.isInteger(saved.round) && patterns[saved.round] &&
-      typeof saved.won==='boolean' && Array.isArray(saved.placed) &&
-      saved.placed.length<patterns[saved.round].length &&
-      new Set(saved.placed).size===saved.placed.length &&
-      saved.placed.every(id=>patterns[saved.round].some(([n])=>n===id))) state=saved;
-  } catch {}
+  const freeRound=patterns.length;
+  const key='noviygod.wreath.memory.v1';
+  const peek=$('#peek'), check=$('#check'), result=$('#result');
+  const undo=$('#undo'),finish=$('#finish');
+  const memorySteps=[
+    'Запомни украшения на левом венке и нажми «Спрятать».',
+    'Укрась правый венок по памяти. Чтобы взглянуть на образец, нажми «Подсказка».',
+    'Когда все игрушки будут на венке, нажми «Проверить». Украшения можно переставлять.'
+  ];
+  const artSteps=[
+    'Укрась венок по-своему! Выбери любые игрушки с полок.',
+    'Перетащи украшение на ветку. Чтобы снять его, верни на полку.',
+    'Когда тебе понравится твой венок, нажми «Готово».'
+  ];
+  const initial=won=>({round:0,won,phase:'study',placed:[]});
+  let state=initial(false);
+  const free=()=>state.round===freeRound;
+  function resume(){
+    try {
+      const saved=JSON.parse(localStorage.getItem(key));
+      if(!saved){
+        state.won=JSON.parse(localStorage.getItem('noviygod.wreath.v1'))?.won===true;
+        return;
+      }
+      const {round,phase,placed,won}=saved;
+      const ids=round===freeRound?names.map((_,i)=>i):patterns[round].map(([id])=>id);
+      if(!Number.isInteger(round)||typeof won!=='boolean'||!Array.isArray(placed))return;
+      if(!(round===freeRound?['art','finished']:['study','recall','match']).includes(phase))return;
+      if(new Set(placed.map(p=>p.id)).size!==placed.length)return;
+      if(placed.some(p=>!ids.includes(p.id)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||
+        Math.hypot(p.x-306,p.y-306)>310))return;
+      if(phase==='match'&&placed.length!==ids.length)return;
+      state=saved;
+    } catch { /* Local storage may be unavailable in private browsing. */ }
+  }
   function award(){
     $('#wreathAward').hidden=!state.won;
     if(state.won) homes[1].button.setAttribute('aria-label',homes[1].name+' — пройдено');
   }
+  function save(){
+    // A hint or a comparison is transient. Resume at the child's own layout.
+    const phase=['peek','review'].includes(state.phase)?'recall':state.phase;
+    try{localStorage.setItem(key,JSON.stringify({...state,phase}));}catch{}
+    award();
+  }
+  resume();
   award();
-  const diameter=612, center=diameter/2;
+  const diameter=612, center=306;
   const percent=n=>n*100/diameter+'%';
   const status=message=>$('#feedback').textContent=message;
-  let slots,drag,chosen,completeTimer,done=false;
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const editable=()=>['recall','art'].includes(state.phase);
+  const history=[];
+  let slots=[],drag,chosen;
   function toy(id,tag='span'){
     const el=document.createElement(tag);
     el.className='toy';
@@ -45,19 +78,19 @@
     return el;
   }
   function mount(parent,slot){
-    const item=toy(slot.id);
+    const item=parent===copy?control(slot.id):toy(slot.id);
     item.style.left=percent(slot.x);
     item.style.top=percent(slot.y);
     parent.append(item);
     return item;
   }
   function choose(button){
-    if(chosen) chosen.setAttribute('aria-pressed','false');
+    if(chosen)chosen.setAttribute('aria-pressed','false');
     chosen=button;
     board.classList.toggle('choosing',!!chosen);
-    if(chosen){
-      chosen.setAttribute('aria-pressed','true');
-      status(names[+button.dataset.toy]+'. Выбери место на правом венке.');
+    if(button){
+      button.setAttribute('aria-pressed','true');
+      status(names[+button.dataset.toy]+'. Выбери место на венке.');
     }
   }
   function resetDrag(){
@@ -71,76 +104,156 @@
     choose(null);
     board.querySelectorAll('.floating').forEach(el=>el.remove());
   }
+  function control(id){
+    const button=toy(id,'button');
+    button.setAttribute('aria-pressed','false');
+    button.onpointerdown=begin;
+    button.onpointermove=move;
+    button.onpointerup=release;
+    button.onpointercancel=button.onlostpointercapture=e=>{
+      if(drag?.pointer===e.pointerId)resetDrag();
+    };
+    button.onclick=e=>{if(e.detail===0 && editable())select(button);};
+    return button;
+  }
   function draw(){
     resetDrag();
-    done=false;
+    history.length=0;
     board.inert=false;
     help.disabled=false;
     reward.hidden=true;
-    copy.classList.remove('complete');
+    $('#round').textContent='Раунд '+(state.round+1)+' из '+(freeRound+1);
+    board.classList.toggle('free',free());
+    $('#freeDoor').hidden=!free();
+    $('#memoryTools').hidden=free();
+    $('#artTools').hidden=!free();
+    copy.setAttribute('aria-label',free()?'Твой венок':'Правый венок');
     model.replaceChildren();
-    copy.replaceChildren();
     shelf.replaceChildren();
-    const r=state.round;
-    $('#round').textContent='Раунд '+(r+1)+' из '+patterns.length;
-    slots=patterns[r].map(([id,angle])=>{
+    slots=(patterns[state.round]||[]).map(([id,angle])=>{
       const a=angle*Math.PI/180;
       return {id,x:center+214*Math.sin(a),y:center-207*Math.cos(a)};
     });
-    const size=slots.length>=7?126:slots.length>=5?134:142;
-    board.style.setProperty('--size',size/16.72+'');
-    for(const slot of slots){
-      mount(model,slot);
-      if(state.placed.includes(slot.id))mount(copy,slot);
-      else {
-        const target=document.createElement('button');
-        target.className='spot';
-        target.style.left=percent(slot.x);
-        target.style.top=percent(slot.y);
-        target.setAttribute('aria-label','Место на венке, как на циферблате часов, '+
-          (Math.round(patterns[r].find(([id])=>slot.id===id)[1]/30)%12||12));
-        target.onclick=e=>{
-          if(!chosen) return;
-          if(e.detail===0) drop(chosen,slot.x,slot.y);
-          else dropAt(chosen,e.clientX,e.clientY);
-        };
-        slot.target=target;
-        copy.append(target);
+    board.style.setProperty('--size',(free()?115:slots.length>=5?134:142)/16.72);
+    slots.forEach(slot=>mount(model,slot));
+    const order=[[2,0,1],[1,3,0,2],[2,1,3,0],[1,4,2,0,3],[3,0,4,2,1,5],[4,3,2,0,5,1]][state.round];
+    const ids=free()?names.map((_,i)=>i):order.map(i=>slots[i].id);
+    ids.forEach((id,i)=>{
+      const button=control(id);
+      if(free()){
+        button.style.left=[7.1,16.9,83.1,92.9][Math.floor(i/8)*2+i%2]+'%';
+        button.style.top=[22.1,40.4,58.2,76.4][Math.floor(i/2)%4]+'%';
       }
-    }
-    // Fixed mixed order also keeps the shelf stable after re-entering a round.
-    const order=[[2,0,1],[1,3,0,2],[2,1,3,0],[1,4,2,0,3],[3,0,4,2,1,5],
-      [4,3,2,0,5,1],[2,6,0,4,1,5,3],[3,6,4,1,7,0,5,2]][r];
-    for(const index of order){
-      const id=slots[index].id;
-      const button=toy(id,'button');
-      button.disabled=state.placed.includes(id);
-      button.setAttribute('aria-pressed','false');
-      button.onpointerdown=begin;
-      button.onpointermove=move;
-      button.onpointerup=release;
-      button.onpointercancel=button.onlostpointercapture=e=>{
-        if(drag?.pointer===e.pointerId)resetDrag();
-      };
-      button.onclick=e=>{
-        if(e.detail===0)choose(chosen===button?null:button);
-      };
       shelf.append(button);
-    }
-    if(!reduced.matches)model.animate([{opacity:0},{opacity:1}],{duration:320});
+    });
+    renderBoard();
   }
+
+  // No placement is evaluated before the explicit check.
+  function matches(p){
+    const target=slots.find(s=>s.id===p.id);
+    return distance(p,target)<=103 && !slots.some(s=>distance(p,s)<distance(p,target));
+  }
+  function renderBoard(movedId){
+    const {phase,placed}=state;
+    board.dataset.phase=phase;
+    const hidden=phase==='recall';
+    const review=phase==='review',success=phase==='match',finished=phase==='finished';
+    model.hidden=free()||hidden;
+    shelf.inert=copy.inert=!editable();
+    for(const el of shelf.children)el.disabled=placed.some(p=>p.id===+el.dataset.toy);
+    copy.replaceChildren();
+    copy.classList.toggle('complete',success||finished);
+    for(const p of placed){
+      const item=mount(copy,p);
+      if(review&&!matches(p))item.classList.add('misplaced');
+      if(movedId===p.id&&!reduced.matches)item.animate([{scale:.8},{scale:1.08},{scale:1}],{duration:260});
+    }
+    $('.bar h2').textContent=free()?(finished?'Твой праздничный венок':'Укрась венок по-своему'):'Новогодние венки';
+    if(free()){
+      undo.hidden=finish.hidden=finished;
+      $('#editArt').hidden=$('#replay').hidden=!finished;
+      undo.disabled=!history.length;
+      finish.disabled=!placed.length;
+      return;
+    }
+    $('#studyText').textContent=success?'Образец':review?'Сравни':hidden?'':phase==='peek'?'Подсказка':'Запомни';
+    peek.hidden=review||success;
+    peek.textContent=hidden?'Подсказка':'Спрятать';
+    result.textContent=success?'Верно!':review?'Верно '+placed.filter(matches).length+' из '+slots.length:
+      phase==='study'?'':placed.length+' из '+slots.length;
+    check.hidden=phase==='study'||phase==='peek';
+    check.disabled=hidden&&placed.length<slots.length;
+    check.textContent=success?'Дальше':review?'Исправить':'Проверить';
+  }
+  function change(phase){
+    resetDrag();
+    state.phase=phase;
+    save();
+    renderBoard();
+  }
+  peek.onclick=()=>{
+    const showing=state.phase==='recall';
+    change(showing?'peek':'recall');
+    if(showing&&!reduced.matches)model.animate([{opacity:0},{opacity:1}],{duration:250});
+  };
+  model.onclick=()=>{if(!peek.hidden)peek.click();};
+  check.onclick=()=>{
+    if(state.phase==='match'){
+      state={...state,round:state.round+1,placed:[]};
+      state.phase=free()?'art':'study';
+      save();draw();
+      if(free()) showRules(true);
+      return;
+    }
+    if(state.phase==='review'){change('recall');return;}
+    if(state.phase!=='recall'||state.placed.length!==slots.length)return;
+    if(state.placed.every(matches)){
+      state.placed=slots.map(s=>({...s}));
+      change('match');
+      status('Венки одинаковые!');
+    }else{
+      change('review');
+      status('Сравни венки. Переставь украшения, отмеченные красным.');
+    }
+  };
+  function replacePlacement(pieces,movedId){
+    if(free()){
+      history.push(state.placed);
+      if(history.length>80)history.shift();
+    }
+    state.placed=pieces;
+    choose(null);
+    save();
+    renderBoard(movedId);
+  }
+  undo.onclick=()=>{
+    if(!history.length)return;
+    resetDrag();
+    state.placed=history.pop();
+    save();renderBoard();
+  };
+  finish.onclick=()=>{
+    if(!state.placed.length)return;
+    state.won=true;
+    change('finished');
+    status('Венок готов! На домике появилась звезда.');
+  };
+  $('#editArt').onclick=()=>change('art');
+  $('#replay').onclick=()=>{state=initial(state.won);save();draw();};
+
   function begin(e){
-    if(drag||done||e.button!==0||!e.isPrimary)return;
+    if(!editable()||drag||rules.open||e.button!==0||!e.isPrimary)return;
     const button=e.currentTarget;
     e.preventDefault();
     button.setPointerCapture(e.pointerId);
-    drag={button,pointer:e.pointerId,x:e.clientX,y:e.clientY,previous:chosen};
-    choose(button);
+    drag={button,pointer:e.pointerId,x:e.clientX,y:e.clientY};
   }
   function move(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     if(!drag.ghost){
       if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+      choose(null);
       drag.button.classList.add('moving');
       drag.ghost=toy(+drag.button.dataset.toy);
       drag.ghost.classList.add('floating');
@@ -153,70 +266,73 @@
   function release(e){
     if(!drag||drag.pointer!==e.pointerId)return;
     move(e);
-    const {button,previous,ghost}=drag;
+    const {button,ghost}=drag;
     drag=null;
-    if(!ghost){
-      if(previous===button)choose(null);
-      return;
-    }
+    if(!ghost){select(button);return;}
     button.classList.remove('moving');
+    const box=button.getBoundingClientRect();
     if(dropAt(button,e.clientX,e.clientY)||reduced.matches){
       ghost.remove();
-    } else {
-      const box=button.getBoundingClientRect();
+    }else{
       const dx=box.left+box.width/2-e.clientX,dy=box.top+box.height/2-e.clientY;
       const anim=ghost.animate([{transform:'translate(-50%,-50%)'},
         {transform:'translate(-50%,-50%) translate('+dx+'px,'+dy+'px)',opacity:.2}],
-        {duration:310,easing:'ease-out',fill:'forwards'});
+        {duration:280,easing:'ease-out',fill:'forwards'});
       anim.onfinish=()=>ghost.remove();
     }
   }
-  function dropAt(button,x,y){
-    const box=copy.getBoundingClientRect();
-    return drop(button,(x-box.left)*diameter/box.width,(y-box.top)*diameter/box.height);
+  function select(button){
+    if(chosen===button){
+      if(copy.contains(button))remove(+button.dataset.toy);
+      else choose(null);
+    }else if(chosen&&copy.contains(button)){
+      const box=button.getBoundingClientRect();
+      dropAt(chosen,box.left+box.width/2,box.top+box.height/2);
+    }else choose(button);
   }
-  copy.onclick=e=>{
-    if(e.target===copy && chosen && !drag)dropAt(chosen,e.clientX,e.clientY);
-  };
-  function drop(button,x,y){
-    if(done||button.disabled||rules.open)return false;
-    const id=+button.dataset.toy,slot=slots.find(s=>s.id===id);
-    const distance=s=>Math.hypot(x-s.x,y-s.y);
-    const focus=button.matches(':focus-visible')||document.activeElement?.classList.contains('spot');
-    choose(null);
-    if(distance(slot)>104 || slots.some(s=>s!==slot && distance(s)<distance(slot))){
-      status('Посмотри, где это украшение на левом венке. Попробуй ещё раз.');
-      if(!reduced.matches)button.animate([{rotate:'0deg'},{rotate:'-10deg'},{rotate:'9deg'},{rotate:'0deg'}],{duration:380});
-      if(focus)button.focus({preventScroll:true});
+  function remove(id){
+    replacePlacement(state.placed.filter(p=>p.id!==id));
+  }
+  function dropAt(button,x,y){
+    if(!editable()||rules.open||button.disabled)return false;
+    const id=+button.dataset.toy;
+    const box=copy.getBoundingClientRect();
+    const p={id,x:(x-box.left)*diameter/box.width,y:(y-box.top)*diameter/box.height};
+    const radius=Math.hypot(p.x-center,p.y-center);
+    const old=state.placed.find(v=>v.id===id);
+    // Only the silhouette of the branches matters. Never use the solution
+    // to guide a drop, and preserve arbitrary angles in the creative round.
+    if(radius<111||radius>310){
+      if(old && (free()?Math.abs(p.x-center)>344:p.y>597)){
+        remove(id);
+        return true;
+      }
+      choose(null);
       return false;
     }
-    button.disabled=true;
-    slot.target.remove();
-    const item=mount(copy,slot);
-    if(!reduced.matches)item.animate([{scale:.72},{scale:1.12},{scale:1}],{duration:300});
-    state.placed.push(id);
-    status('Верно! Украшений на венке '+state.placed.length+' из '+slots.length+'.');
-    if(state.placed.length===slots.length){
-      done=true;
-      help.disabled=true;
-      copy.classList.add('complete');
-      const finished=state.round===patterns.length-1;
-      state={round:finished?0:state.round+1,placed:[],won:state.won||finished};
-      award();
-      completeTimer=setTimeout(()=>showReward(finished),reduced.matches?160:1250);
-    } else if(focus)shelf.querySelector('button:enabled').focus({preventScroll:true});
-    try{localStorage.setItem(key,JSON.stringify(state));}catch{}
+    if(!free()){
+      const factor=211/radius;
+      p.x=center+(p.x-center)*factor;
+      p.y=center+(p.y-center)*factor;
+    }
+    const near=state.placed.find(v=>v.id!==id&&distance(v,p)<(free()?33:87));
+    let next=state.placed.filter(v=>v!==old&&v!==near);
+    if(near){
+      // Dropping on another toy swaps them, or returns the old one to the shelf.
+      if(old)next.push({...old,id:near.id});
+      p.x=near.x;p.y=near.y;
+    }
+    replacePlacement([...next,p],id);
     return true;
   }
+  copy.onclick=e=>{
+    if(e.target===copy&&chosen&&!drag)dropAt(chosen,e.clientX,e.clientY);
+  };
   window.addEventListener('blur',resetDrag);
   homes[1].game={
     field:board,background:$('#doors'),draw,
-    steps:['Рассмотри венок слева. Сделай такой же справа.',
-      'Перетащи украшение с полки на правый венок. Можно нажать на украшение, а потом на его место.',
-      'Проверь, совпадают ли цвет и место каждого украшения.'],
-    resume:()=>state.round||state.placed.length,
-    message:finished=>finished?'Все венки украшены!':'Венки одинаковые!',
-    pause:resetDrag,
-    close(){clearTimeout(completeTimer);resetDrag();}
+    get steps(){return free()?artSteps:memorySteps;},
+    resume:()=>free()?state.placed.length:state.round||state.phase!=="study",
+    pause:resetDrag,close:resetDrag
   };
 })();

@@ -45,8 +45,25 @@
         <div id="lamps"></div>
       </div>
       <div id="wreath" hidden>
+        <img id="freeDoor" src="assets/free.webp" alt="" draggable="false" hidden>
         <div class="flame"></div>
         <div id="model" class="ring" aria-label="Образец"></div>
+        <div id="memoryTools">
+          <div class="insideLeft">
+            <strong id="studyText"></strong>
+            <button class="porcelain" id="peek"></button>
+          </div>
+          <div class="insideRight">
+            <strong id="result" aria-live="polite"></strong>
+            <button class="porcelain" id="check"></button>
+          </div>
+        </div>
+        <div id="artTools" hidden>
+          <button class="porcelain" id="undo">Отменить</button>
+          <button class="porcelain" id="finish">Готово</button>
+          <button class="porcelain" id="editArt">Изменить</button>
+          <button class="porcelain" id="replay">Сыграть ещё</button>
+        </div>
         <div id="copy" class="ring" role="group" aria-label="Укрась этот венок"></div>
         <div id="shelf" role="group" aria-label="Украшения"></div>
       </div>
