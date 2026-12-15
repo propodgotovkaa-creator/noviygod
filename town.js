@@ -51,7 +51,7 @@ const homes = [
 let hovered = null, focused = null, active = null, closeTimer;
 const selected = () => active || hovered || focused;
 function refresh() {
-  hint.textContent = selected()?.name || 'Выбери домик';
+  hint.textContent = selected()?.name || ($('#tree').hidden?'Выбери домик':'Все задания выполнены! Нажми на ёлку, чтобы повторить салют');
   if (reduced.matches) render(0,0);
 }
 for (const h of homes) {
@@ -79,6 +79,8 @@ for (const h of homes) {
 let fromKeys = false;
 function openHouse(h,keyboard) {
   if (active) return;
+  holiday.stop();
+  $('#credits').open=false;
   clearTimeout(closeTimer);
   active=h;
   hovered=focused=null;
@@ -109,6 +111,7 @@ function leaveHouse() {
   visit.inert=true;
   closeTimer=setTimeout(()=>visit.hidden=true,reduced.matches?0:460);
   if (fromKeys) old.button.focus({preventScroll:true});
+  holiday.square();
   refresh();
 }
 back.onclick=leaveHouse;
@@ -265,6 +268,7 @@ function render(t,dt) {
     homes[4].details.forEach(([x,y],i)=>spot(white,x,y,20,.48+.25*Math.sin(t*3+i)));
     ctx.globalCompositeOperation='source-over';
   }
+  if(!$('#tree').hidden)lightTree(t);
   if (target && !active && focused===target){
     ctx.globalAlpha=.96;
     ctx.strokeStyle='#142643';

@@ -2,6 +2,29 @@
 (() => {
   const field=$('#album'),gallery=$('#gallery'),stories=$('#stories'),pair=$('#comparison');
   const twins=$('#twins'),counter=$('#round'),finished=$('#compared'),menuButton=$('#storyMenu');
+  const clue=$('#clue');
+  let clueTimer,clueIndex=-1;
+  function clearClue(){
+    clearTimeout(clueTimer);
+    twins.querySelectorAll('.clue-ring').forEach(el=>el.remove());
+    clueIndex=-1;
+  }
+  clue.onclick=()=>{
+    if(current===null||rules.open)return;
+    const {spots}=scenes[current],s=state[current];
+    const n=spots.findIndex((_,i)=>!s.found.includes(i));
+    if(n<0)return;
+    clearClue();
+    clueIndex=n;
+    const [x,y,d]=spots[n];
+    for(const panel of twins.children){
+      const marker=place(document.createElement('i'),x,y,d+32);
+      marker.className='clue-ring';
+      panel.append(marker);
+    }
+    $('#feedback').textContent='Посмотри на места в голубых кружках.';
+    clueTimer=setTimeout(clearClue,4600);
+  };
   const key='noviygod.differences.v1';
   // Coordinates are in thousandths of a square. Both sides share the same
   // painting. Only these individual objects can vary between the two views.
@@ -58,6 +81,8 @@
   }
   award();
   function menu(){
+    clearClue();
+    holiday.stop();
     current=null;
     field.inert=false;
     help.disabled=false;
@@ -128,9 +153,11 @@
     const {spots}=scenes[current],s=state[current],done=s.found.length===spots.length;
     counter.textContent='Найдено '+s.found.length+' из '+spots.length;
     finished.hidden=!done;
-    menuButton.hidden=done;
+    $('#pictureTools').hidden=done;
     if(done){
       s.solved=true;
+      clearClue();
+      holiday.celebrate(false);
       $('#feedback').textContent='Все отличия найдены!';
       $('#otherStory').focus({preventScroll:true});
     }
@@ -149,6 +176,7 @@
       return;
     }
     if(s.found.includes(hit.i))return;
+    if(hit.i===clueIndex)clearClue();
     s.found.push(hit.i);
     ring(hit.i,true);
     $('#feedback').textContent='Верно! Найдено '+s.found.length+' из '+spots.length;
@@ -156,6 +184,8 @@
     save();
   }
   function draw(){
+    clearClue();
+    holiday.stop();
     const scene=scenes[current];
     gallery.hidden=true;
     pair.hidden=false;
@@ -194,10 +224,11 @@
       return [
         current===null?'Выбери одну из трёх картинок.':'Рассмотри обе картинки. Найди '+scenes[current].spots.length+' отличий.',
         'Заметил отличие? Нажми на это место на любой картинке.',
-        'На обеих картинках появятся кружки. Найди все отличия!'
+        'Найденные отличия обведём золотом. Если трудно, нажми «Подсказка» и посмотри в голубые кружки.'
       ];
     },
     resume:()=>current!==null&&state[current].found.length>0,
-    close(){current=null;twins.replaceChildren();}
+    pause:clearClue,
+    close(){clearClue();holiday.stop();current=null;twins.replaceChildren();}
   };
 })();

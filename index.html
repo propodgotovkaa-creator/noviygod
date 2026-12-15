@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10192e">
-  <title>Новогодний городок</title>
+  <title>Новогодние задания в фарфоровом городке</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main aria-label="Новогодний городок">
+  <main aria-label="Новогодние задания в фарфоровом городке">
     <div id="scene">
       <img id="square" src="assets/square.webp" alt="Заснеженная площадь с фарфоровой ёлкой и пятью домиками" draggable="false">
       <img id="award" src="assets/star.webp" alt="Гирлянда собрана" hidden>
@@ -19,8 +19,9 @@
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
+    <button id="tree" aria-label="Повторить праздничный салют" title="Повторить салют" hidden></button>
     <header>
-      <h1>Новогодний городок</h1>
+      <h1>Новогодние задания в фарфоровом городке</h1>
       <div id="hint">Выбери домик</div>
     </header>
     <section id="visit" aria-labelledby="name" aria-describedby="tip" hidden>
@@ -94,7 +95,10 @@
           <div id="stories"></div>
         </div>
         <div id="comparison" hidden>
-          <button class="porcelain" id="storyMenu">К сюжетам</button>
+          <div id="pictureTools">
+            <button class="porcelain" id="storyMenu">К сюжетам</button>
+            <button class="porcelain" id="clue">Подсказка</button>
+          </div>
           <div id="twins"></div>
           <div id="compared" hidden>
             <strong>Все отличия найдены!</strong>
@@ -119,6 +123,7 @@
           <button id="play" class="porcelain" autofocus>Начать игру</button>
           <button id="return">На площадь</button>
         </div>
+        <button class="porcelain music" aria-label="Включить музыку" aria-pressed="false"></button>
       </dialog>
       <span id="feedback" role="status"></span>
       <div id="reward" hidden>
@@ -130,6 +135,18 @@
         </div>
       </div>
     </section>
+    <canvas id="festivity" width="1672" height="941" aria-hidden="true" hidden></canvas>
+    <audio id="melody" src="assets/adeste.mp3" loop preload="none"></audio>
+    <button id="sound" class="porcelain music" aria-label="Включить музыку" aria-pressed="false"></button>
+    <details id="credits">
+      <summary title="О музыке" aria-label="О музыке">i</summary>
+      <div>
+        <a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN2100021" target="_blank" rel="noopener">Adeste Fideles Waltz</a>
+        <br>Kevin MacLeod (incompetech.com)
+        <br><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0</a>
+        <br>Для игры соединены два фрагмента, изменены темп, высота звучания, частотный баланс и громкость.
+      </div>
+    </details>
     <button id="full" hidden aria-label="На весь экран"><i></i><i></i><i></i><i></i></button>
   </main>
   <script src="town.js"></script>
@@ -141,5 +158,6 @@
   <script src="ice.js"></script>
   <script src="maze.js"></script>
   <script src="album.js"></script>
+  <script src="holiday.js"></script>
 </body>
 </html>
