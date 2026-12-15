@@ -38,7 +38,10 @@ const sequence = [
   [0,4,2,1,3], [2,1,4,0,3], [2,5,3,0,4,1], [0,5,1,4,6,3,2]
 ];
 
-function wirePlan(round) {
+// Keep the original board IDs for saved games and the exact shape of the curves.
+const garlandRounds=[0,1,3,4,6,7];
+function wirePlan(index) {
+  const round=garlandRounds[index];
   const order=sequence[round];
   if(!round) return {order,wires:[
     {x:514,end:2,d:'M 514 195 L 514 226 C 514 265 633 304 692 343 C 751 382 817 421 870 460 C 923 498 966 537 1014 576 C 1062 615 1158 654 1158 693 L 1158 736'},
@@ -95,4 +98,5 @@ function curve(points,round) {
   }
   return d+line(last,points[points.length-1]);
 }
+wirePlan.count=garlandRounds.length;
 if(typeof module!=='undefined') module.exports=wirePlan;

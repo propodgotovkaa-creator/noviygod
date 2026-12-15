@@ -2,7 +2,7 @@
 // at a single height cannot tell whether two wires touch or cross twice.
 const assert=require('node:assert/strict');
 const wirePlan=require('./wires.js');
-const answers=[[2,0,1],[1,2,0],[2,3,0,1],[2,3,1,0],[3,4,1,2,0],[4,0,3,2,1],[0,3,5,4,2,1],[4,6,1,0,2,5,3]];
+const answers=[[2,0,1],[1,2,0],[2,3,1,0],[3,4,1,2,0],[0,3,5,4,2,1],[4,6,1,0,2,5,3]];
 const minus=(p,q)=>[p[0]-q[0],p[1]-q[1]];
 const cross=(a,b)=>a[0]*b[1]-b[0]*a[1];
 const distance=(p,q)=>Math.hypot(...minus(p,q));
@@ -75,9 +75,10 @@ answers.forEach((expected,r)=>{
     }
   }
   console.log('Round',r+1,'crossings',crossings.length,'hits',hits.join('/'),'angle',angle.toFixed(1),'third wire',clearance.toFixed(1),'spacing',spacing.toFixed(1),'gap',gap.toFixed(1));
-  assert.equal(crossings.length,[2,6,8,11,14,17,20,23][r]);
+  assert.equal(crossings.length,[2,6,11,14,20,23][r]);
   assert(angle>35 && clearance>36 && spacing>40 && gap>24);
   if(r>0)assert(Math.min(...hits)>=3);
   total+=order.length;
 });
-assert.equal(total,37);
+assert.equal(total,28);
+assert.equal(wirePlan.count,6);

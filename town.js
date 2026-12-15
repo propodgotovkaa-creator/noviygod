@@ -90,18 +90,18 @@ function openHouse(h,keyboard) {
   visit.classList.toggle('left',(h.center[0]-x)*z>W/2);
   $('#name').textContent=h.name;
   $('#tip').textContent=h.tip||'';
-  visit.hidden=h===homes[0];
+  visit.hidden=!!h.game;
   visit.inert=visit.hidden;
   visit.getBoundingClientRect();
   stage.classList.add('inside');
-  if(h===homes[0]) openGarland();
+  if(h.game) openWorkshop(h.game);
   else back.focus({preventScroll:true});
   nav.inert=true;
   refresh();
 }
 function leaveHouse() {
   if (!active) return;
-  if (!$('#workshop').hidden) closeGarland();
+  if (!$('#workshop').hidden) closeWorkshop();
   const old=active;
   active=hovered=focused=null;
   stage.classList.remove('inside');
@@ -239,6 +239,12 @@ function render(t,dt) {
     ctx.globalCompositeOperation='screen';
     spot(white,433,151,53,.25+.11*Math.cos(t*2));
     homes[0].details.forEach(([x,y],i)=>spot(light,x,y,32,.55+.3*Math.sin(t*3+i)));
+    ctx.globalCompositeOperation='source-over';
+  }
+  if (!$('#wreathAward').hidden) {
+    ctx.globalCompositeOperation='screen';
+    spot(white,836,92,52,.25+.11*Math.cos(t*2));
+    homes[1].details.forEach(([x,y],i)=>spot(light,x,y,22,.56+.34*Math.sin(t*3+i)));
     ctx.globalCompositeOperation='source-over';
   }
   if (target && !active && focused===target){

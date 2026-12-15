@@ -12,6 +12,7 @@
     <div id="scene">
       <img id="square" src="assets/square.webp" alt="Заснеженная площадь с фарфоровой ёлкой и пятью домиками" draggable="false">
       <img id="award" src="assets/star.webp" alt="Гирлянда собрана" hidden>
+      <img id="wreathAward" src="assets/star.webp" alt="Венки украшены" hidden>
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
@@ -28,7 +29,8 @@
       </div>
     </section>
     <section id="workshop" aria-label="Запутанная гирлянда" hidden>
-      <img src="assets/atelier.webp" alt="" draggable="false">
+      <img id="doors" src="assets/doors.webp" hidden alt="" draggable="false">
+      <img id="atelier" src="assets/atelier.webp" alt="" draggable="false">
       <div class="bar">
         <button id="leave" class="porcelain">На площадь</button>
         <h2>Запутанная гирлянда</h2>
@@ -41,6 +43,12 @@
         <svg id="cords" viewBox="0 0 1672 941" aria-hidden="true"></svg>
         <div id="switches"></div>
         <div id="lamps"></div>
+      </div>
+      <div id="wreath" hidden>
+        <div class="flame"></div>
+        <div id="model" class="ring" aria-label="Образец"></div>
+        <div id="copy" class="ring" role="group" aria-label="Укрась этот венок"></div>
+        <div id="shelf" role="group" aria-label="Украшения"></div>
       </div>
       <dialog id="rules" aria-labelledby="ruleTitle" aria-describedby="steps">
         <img class="crest" src="assets/star.webp" alt="">
@@ -69,6 +77,8 @@
   </main>
   <script src="town.js"></script>
   <script src="wires.js"></script>
+  <script src="workshop.js"></script>
   <script src="garland.js"></script>
+  <script src="wreath.js"></script>
 </body>
 </html>

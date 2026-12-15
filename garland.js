@@ -1,12 +1,17 @@
 'use strict';
-const workshop=$('#workshop'), play=$('#play'), field=$('#field'), reward=$('#reward');
+const field=$('#field');
 const cords=$('#cords'), switches=$('#switches'), lamps=$('#lamps');
-const rules=$('#rules'), help=$('#help');
+
 const saveKey='noviygod.garland.v1';
 let progress={round:0,step:0,won:false};
 try {
   const p=JSON.parse(localStorage.getItem(saveKey));
-  if(p && Number.isInteger(p.round) && p.round>=0 && p.round<8 &&
+  if(p && Number.isInteger(p.round) && p.round>=0) {
+    const index=garlandRounds.findIndex(id=>id>=p.round);
+    if(garlandRounds[index]!==p.round) p.step=0;
+    p.round=index;
+  }
+  if(p && Number.isInteger(p.round) && p.round>=0 && p.round<wirePlan.count &&
       Number.isInteger(p.step) && p.step>=0 && p.step<wirePlan(p.round).order.length &&
       typeof p.won==='boolean') progress=p;
 } catch { /* Private browsing may only allow in-memory progress. */ }
@@ -18,7 +23,7 @@ function syncProgress() {
 }
 function saveProgress(){
   syncProgress();
-  try { localStorage.setItem(saveKey,JSON.stringify(progress)); } catch {}
+  try { localStorage.setItem(saveKey,JSON.stringify({...progress,round:garlandRounds[progress.round]})); } catch {}
 }
 syncProgress();
 let plan,roundIndex,step,busy=false,animation=0,celebration=0;
@@ -60,7 +65,7 @@ function drawRound() {
   paths.length=0;
   reward.hidden=true;
   field.inert=false;
-  $('#round').textContent='Раунд '+(roundIndex+1)+' из 8';
+  $('#round').textContent='Раунд '+(roundIndex+1)+' из '+wirePlan.count;
   cords.replaceChildren();
   switches.replaceChildren();
   lamps.replaceChildren();
@@ -129,9 +134,9 @@ function answer(i) {
   help.disabled=true;
   const keyboard=selectedLamp.matches(':focus-visible');
   const last=step+1===plan.order.length;
-  const finished=last && roundIndex===7;
+  const finished=last && roundIndex===wirePlan.count-1;
   // Save before the light starts, so leaving mid-animation never loses a hit.
-  progress={round:last?(roundIndex+1)%8:roundIndex,step:last?0:step+1,won:finished||progress.won};
+  progress={round:last?(roundIndex+1)%wirePlan.count:roundIndex,step:last?0:step+1,won:finished||progress.won};
   saveProgress();
   sendLight(startIndex,()=>{
     markLit(startIndex);
@@ -146,44 +151,6 @@ function answer(i) {
     }
   });
 }
-function showReward(finished) {
-  field.inert=true;
-  $('#praise').textContent=finished?'Гирлянда зажглась!':'Все лампочки горят!';
-  $('#feedback').textContent=$('#praise').textContent;
-  $('#next').textContent=finished?'На площадь':'Дальше';
-  $('#next').onclick=finished?leaveHouse:drawRound;
-  $('#again').hidden=!finished;
-  reward.hidden=false;
-  $('#next').focus({preventScroll:true});
-}
-function openGarland(){
-  workshop.hidden=false;
-  start();
-  prepareRound();
-}
-function prepareRound(){
-  drawRound();
-  showRules(true);
-}
-function showRules(initial){
-  const resume=progress.round||progress.step;
-  play.textContent=initial?(resume?'Продолжить игру':'Начать игру'):'Вернуться к игре';
-  field.inert=true;
-  rules.oncancel=e=>{e.preventDefault();if(initial)leaveHouse();else play.click();};
-  rules.showModal();
-  play.focus({preventScroll:true});
-}
-play.onclick=()=>{
-  const keyboard=play.matches(":focus-visible");
-  rules.close();
-  field.inert=false;
-  if(keyboard) lamps.querySelector(':enabled')?.focus({preventScroll:true});
-};
-help.onclick=()=>showRules(false);
-
-$('#return').onclick=leaveHouse;
-$('#leave').onclick=leaveHouse;
-$('#again').onclick=prepareRound;
 lamps.addEventListener('animationend',e=>e.target.classList.remove('wrong'));
 lamps.addEventListener('click',e=>{
   if(reduced.matches && e.target.classList.contains('wrong')){
@@ -191,10 +158,14 @@ lamps.addEventListener('click',e=>{
     setTimeout(()=>bulb.classList.remove('wrong'),480);
   }
 });
-function closeGarland(){
-  cancelAnimationFrame(animation);
-  clearTimeout(celebration);
-  if(rules.open) rules.close();
-  workshop.hidden=true;
-  start();
-}
+
+homes[0].game={
+  field, background:$('#atelier'), draw:drawRound,
+  steps:[...document.querySelectorAll('#steps li')].map(li=>li.textContent),
+  resume:()=>progress.round||progress.step,
+  message:finished=>finished?'Гирлянда зажглась!':'Все лампочки горят!',
+  close(){
+    cancelAnimationFrame(animation);
+    clearTimeout(celebration);
+  }
+};
