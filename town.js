@@ -259,6 +259,12 @@ function render(t,dt) {
     homes[3].details.forEach(([x,y],i)=>spot(white,x,y,28,.54+.24*Math.sin(t*3+i)));
     ctx.globalCompositeOperation='source-over';
   }
+  if (!$('#albumAward').hidden) {
+    ctx.globalCompositeOperation='screen';
+    spot(white,1385,487,48,.28+.12*Math.cos(t*2));
+    homes[4].details.forEach(([x,y],i)=>spot(white,x,y,20,.48+.25*Math.sin(t*3+i)));
+    ctx.globalCompositeOperation='source-over';
+  }
   if (target && !active && focused===target){
     ctx.globalAlpha=.96;
     ctx.strokeStyle='#142643';

@@ -15,6 +15,7 @@
       <img id="wreathAward" src="assets/star.webp" alt="Венки украшены" hidden>
       <img id="giftAward" src="assets/star.webp" alt="Подарки упакованы" hidden>
       <img id="iceAward" src="assets/star.webp" alt="Снеговик дома" hidden>
+      <img id="albumAward" src="assets/star.webp" alt="Все отличия найдены" hidden>
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
@@ -35,6 +36,7 @@
       <img id="atelier" src="assets/atelier.webp" alt="" draggable="false">
       <img id="giftRoom" src="assets/giftroom.webp" hidden alt="" draggable="false">
       <img id="snowfield" src="assets/snowfield.webp" hidden alt="" draggable="false">
+      <div id="albumBackdrop" hidden></div>
       <div class="bar">
         <button id="leave" class="porcelain">На площадь</button>
         <h2>Запутанная гирлянда</h2>
@@ -86,6 +88,21 @@
         </div>
         <button id="snowman" aria-label="Снеговик. Веди по дорожке или нажимай стрелки на клавиатуре"><i></i></button>
       </div>
+      <div id="album" hidden>
+        <div id="gallery">
+          <h3>Выбери картинку</h3>
+          <div id="stories"></div>
+        </div>
+        <div id="comparison" hidden>
+          <button class="porcelain" id="storyMenu">К сюжетам</button>
+          <div id="twins"></div>
+          <div id="compared" hidden>
+            <strong>Все отличия найдены!</strong>
+            <button class="porcelain" id="retryStory">Ещё раз</button>
+            <button class="porcelain" id="otherStory">К сюжетам</button>
+          </div>
+        </div>
+      </div>
       <dialog id="rules" aria-labelledby="ruleTitle" aria-describedby="steps">
         <img class="crest" src="assets/star.webp" alt="">
         <h2 id="ruleTitle">Как играть</h2>
@@ -123,5 +140,6 @@
   <script src="gifts.js"></script>
   <script src="ice.js"></script>
   <script src="maze.js"></script>
+  <script src="album.js"></script>
 </body>
 </html>

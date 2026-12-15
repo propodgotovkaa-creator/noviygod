@@ -1,5 +1,5 @@
 'use strict';
-// Both houses share the instruction dialog, navigation and end-of-round controls.
+// The houses share the instruction dialog, navigation and end-of-round controls.
 const workshop=$('#workshop'),play=$('#play'),reward=$('#reward');
 const rules=$('#rules'),help=$('#help');
 let game;
@@ -25,7 +25,8 @@ function openWorkshop(chosen){
   $('.bar h2').textContent=active.name;
   $('#feedback').textContent='';
   start();
-  prepareRound();
+  if(game.menu)game.menu();
+  else prepareRound();
 }
 function prepareRound(){
   game.draw();
