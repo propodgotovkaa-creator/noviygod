@@ -12,7 +12,7 @@ document.body.style.setProperty('--backdrop', 'url("' + art.src + '")');
 // Coordinates in the original painting. Camera = source left, top and magnification.
 const homes = [
   {
-    name:'Запутанная гирлянда', tip:'Проследи глазами за проводом от выключателя и нажми на нужную лампочку.',
+    name:'Запутанная гирлянда', tip:'Найди светящийся выключатель. Проследи за его проводом и нажми на нужную лампочку.',
     camera:[87,0,2], door:[443,327], center:[390,230,265],
     edge:[[183,220],[271,136],[269,33],[340,32],[346,95],[440,12],[577,239],[556,387],[222,406],[222,302]],
     windows:[[278,313,46],[433,154,70],[441,311,43]], path:[[424,540],[443,489],[492,443],[493,414],[452,390]],
@@ -90,16 +90,18 @@ function openHouse(h,keyboard) {
   visit.classList.toggle('left',(h.center[0]-x)*z>W/2);
   $('#name').textContent=h.name;
   $('#tip').textContent=h.tip;
+  $('#play').hidden = h!==homes[0];
   visit.hidden=false;
   visit.inert=false;
   visit.getBoundingClientRect();
   stage.classList.add('inside');
-  back.focus({preventScroll:true});
+  (h===homes[0]?$('#play'):back).focus({preventScroll:true});
   nav.inert=true;
   refresh();
 }
 function leaveHouse() {
   if (!active) return;
+  if (!$('#workshop').hidden) closeGarland();
   const old=active;
   active=hovered=focused=null;
   stage.classList.remove('inside');
@@ -232,6 +234,12 @@ function render(t,dt) {
   }
   ctx.globalCompositeOperation='source-over';
   if (!still) atmosphere(t);
+  if (!$('#award').hidden) {
+    ctx.globalCompositeOperation='screen';
+    spot(white,433,151,53,.25+.11*Math.cos(t*2));
+    homes[0].details.forEach(([x,y],i)=>spot(light,x,y,32,.55+.3*Math.sin(t*3+i)));
+    ctx.globalCompositeOperation='source-over';
+  }
   if (target && !active && focused===target){
     ctx.globalAlpha=.96;
     ctx.strokeStyle='#142643';
@@ -258,7 +266,7 @@ function tick(now){
 }
 function start(){
   cancelAnimationFrame(frame);
-  if(!document.hidden){
+  if(!document.hidden && $('#workshop').hidden){
     if(reduced.matches) render(0,0);
     else frame=requestAnimationFrame(tick);
   }

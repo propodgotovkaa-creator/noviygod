@@ -11,6 +11,7 @@
   <main aria-label="Новогодний городок">
     <div id="scene">
       <img id="square" src="assets/square.webp" alt="Заснеженная площадь с фарфоровой ёлкой и пятью домиками" draggable="false">
+      <img id="award" src="assets/star.webp" alt="Гирлянда собрана" hidden>
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
@@ -23,11 +24,36 @@
         <div class="ornament" aria-hidden="true"></div>
         <h2 id="name"></h2>
         <p id="tip"></p>
+        <button id="play" class="porcelain" hidden>Играть</button>
         <button id="back">На площадь</button>
+      </div>
+    </section>
+    <section id="workshop" aria-label="Запутанная гирлянда" hidden>
+      <img src="assets/atelier.webp" alt="" draggable="false">
+      <div class="bar">
+        <button id="leave" class="porcelain">На площадь</button>
+        <h2>Запутанная гирлянда</h2>
+        <span id="round"></span>
+      </div>
+      <div id="field">
+        <svg id="cords" viewBox="0 0 1672 941" aria-hidden="true"></svg>
+        <div id="switches"></div>
+        <div id="lamps"></div>
+      </div>
+      <span id="feedback" role="status"></span>
+      <div id="reward" hidden>
+        <div>
+          <img id="prize" src="assets/star.webp" alt="">
+          <h2 id="praise"></h2>
+          <button id="next" class="porcelain">Дальше</button>
+          <button id="again" hidden>Сыграть ещё</button>
+        </div>
       </div>
     </section>
     <button id="full" hidden aria-label="На весь экран"><i></i><i></i><i></i><i></i></button>
   </main>
   <script src="town.js"></script>
+  <script src="wires.js"></script>
+  <script src="garland.js"></script>
 </body>
 </html>

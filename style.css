@@ -28,9 +28,9 @@ h1{font-size:calc(2.88 * var(--u));letter-spacing:-.035em}
 h2{font-size:calc(4.1 * var(--u));text-wrap:balance}
 .ornament{width:1.65em;height:1.65em;display:block;margin:0 auto 1.1em;background:linear-gradient(115deg,#c58939,#fff2c2 55%,#c18a40);clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
 p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-wrap:balance;color:#fff6e8}
-#back,#full{border-radius:3em;border:1px solid #a37539;box-shadow:inset 0 0 0 .09em #ffe6af,inset 0 0 0 .15em #c19451,0 .19em .3em #0b102745;transition:filter .2s,scale .2s}
+#back,#full,.porcelain{border-radius:3em;border:1px solid #a37539;box-shadow:inset 0 0 0 .09em #ffe6af,inset 0 0 0 .15em #c19451,0 .19em .3em #0b102745;transition:filter .2s,scale .2s}
 #back{color:var(--ink);padding:.7em 1.6em;font-size:calc(1.9 * var(--u));background:linear-gradient(#fff9eb,#ecdbcf);min-height:min(44px,7vw)}
-#back:before{content:"";display:inline-block;width:.4em;height:.4em;transform:rotate(-45deg);border:solid currentColor;border-width:.1em 0 0 .1em;margin:0 .6em .07em 0}
+#back:before,#leave:before{content:"";display:inline-block;width:.4em;height:.4em;transform:rotate(-45deg);border:solid currentColor;border-width:.1em 0 0 .1em;margin:0 .6em .07em 0}
 #full{position:absolute;right:1.5%;bottom:2.4%;width:clamp(36px,4.15 * var(--u),80px);aspect-ratio:1;background:radial-gradient(ellipse at 45% 10%,#324773,#14203f);color:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:15%;padding:1.08%;font-size:clamp(12px,1.2 * var(--u),22px)}
 #full i{border:solid;border-width:max(1.6px,.135em) 0 0 max(1.6px,.135em)}
 #full i:nth-child(2){transform:rotate(90deg)}
@@ -40,3 +40,49 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 @media(hover:hover){#back:hover,#full:hover{filter:brightness(1.09);scale:1.04}}
 #back:active,#full:active{scale:.96}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Garland workshop */
+#award{width:4.65%;height:auto;left:23.53%;top:10.9%;filter:drop-shadow(0 .12em .14em #643912aa)}
+.porcelain{font-size:calc(1.9 * var(--u));padding:.7em 1.65em;color:var(--cream);background:linear-gradient(#385384,#142349)}
+#play{display:block;min-width:65%;margin:0 auto .3em;color:#452609;background:linear-gradient(#fff2c4,#f0bc65)}
+#play:not([hidden])+#back,#again{font-size:calc(1.58 * var(--u));color:var(--cream);padding:.8em 1em;box-shadow:none;border:none;background:none}
+#play:not([hidden])+#back:hover,#again:hover{text-decoration:underline}
+#visit:has(#play:not([hidden])) p{margin-bottom:1.25em}
+.porcelain:hover{filter:brightness(1.1)}
+.porcelain:active{scale:.96}
+#workshop,#field,#cords,#reward{position:absolute;inset:0;width:100%;height:100%}
+#workshop{isolation:isolate;background:#162443;animation:appear .48s ease both}
+#field{pointer-events:none}
+.bar{position:absolute;top:0;left:12%;width:76%;height:7.5%;display:flex;align-items:center;justify-content:space-between;color:#fff5dd}
+.bar h2{position:absolute;left:50%;transform:translateX(-50%);font-size:calc(2.45 * var(--u));white-space:nowrap;text-shadow:0 2px 4px #060a1d}
+#leave,#round{font-size:calc(1.53 * var(--u));padding:.46em 1.1em;text-shadow:0 1px 2px #15162a}
+#leave{min-height:min(44px,4vw)}
+#round{background:linear-gradient(90deg,#101731aa,#172447ed,#101731aa);border-radius:2em}
+#cords{overflow:visible}
+.socket,.lamp{position:absolute;transform:translateX(-50%);isolation:isolate}
+.socket{top:12.2%;width:6.8%;aspect-ratio:1;border-radius:50%;background:center/contain no-repeat url("assets/switch.webp");filter:drop-shadow(0 .15em .12em #613b2880)}
+.socket.active{box-shadow:0 0 0 .1em #ffeabc,0 0 0 .23em #b86211,0 0 .77em .38em #ffad30}
+.socket.active:before{content:"";position:absolute;inset:26.5% 38% 26%;border-radius:21%;background:radial-gradient(#fffde3,#ffe374 42%,#f99419 95%);box-shadow:0 0 .47em .07em #ffb71b;animation:beacon 1.6s ease-in-out infinite}
+.socket.used{filter:saturate(.36) brightness(.9);opacity:.82}
+.lamp{top:75.2%;height:17.5%;width:9.35%;pointer-events:auto;touch-action:manipulation;border-radius:48%;transform-origin:50% 4%}
+.lamp:focus-visible{outline-color:var(--ink)}
+.lamp:before,.lamp:after{content:"";position:absolute;inset:0;pointer-events:none}
+.lamp:before{background:center/contain no-repeat url("assets/bulb.webp");filter:drop-shadow(0 .23em .13em #61331261);transition:filter .36s}
+.lamp:after{inset:39% 17% 2%;border-radius:50%;background:radial-gradient(ellipse,#fffde8 0%,#fff8a7bf 38%,#ffc93496 63%,transparent 72%);opacity:0;transition:opacity .32s}
+.lamp.lit{cursor:default}
+.lamp.lit:before{filter:sepia(1) saturate(2.8) brightness(1.11) drop-shadow(0 0 .52em #ffa223)}
+.lamp.lit:after{opacity:1;box-shadow:0 0 .78em .18em #ffb22d99}
+.lamp.wrong{animation:shake .5s ease}
+.lamp.wrong:after{opacity:.7;background:radial-gradient(#f29d8277,#e9807388 55%,transparent 72%)}
+@media(hover:hover){.lamp:not(:disabled):hover{scale:1.04;transition:scale .2s}}
+#reward{display:grid;place-items:center;animation:appear .42s ease both;background:radial-gradient(ellipse closest-side,#0d15364f,transparent)}
+#reward>div{position:relative;text-align:center;min-width:34%;padding:calc(3 * var(--u)) calc(3.5 * var(--u)) calc(1.65 * var(--u));border-radius:1.2em;border:.11em solid #e4b975;color:var(--cream);background:radial-gradient(ellipse at top,#38527d,#101e3d);box-shadow:0 .4em 1.2em #41250569,inset 0 0 0 .15em #142746,inset 0 0 0 .19em #b78d54}
+#prize{position:absolute;left:50%;transform:translateX(-50%);top:calc(-5.1 * var(--u));height:calc(7.5 * var(--u));width:auto;filter:drop-shadow(0 .1em .3em #ffb95a99)}
+#praise{font-size:calc(2.9 * var(--u));margin-bottom:.55em}
+#next{color:var(--ink);background:linear-gradient(#fffbeb,#f0d9bc);min-width:65%}
+#again{display:block;margin:.35em auto -.4em}
+#feedback{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@keyframes appear{from{opacity:0}to{opacity:1}}
+@keyframes beacon{50%{box-shadow:0 0 1.05em .34em #ffb71b;filter:brightness(1.18)}}
+@keyframes shake{25%{rotate:6deg}50%{rotate:-5deg}75%{rotate:3deg}100%{rotate:0deg}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
