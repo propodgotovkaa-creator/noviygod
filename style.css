@@ -137,6 +137,16 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 #reward{z-index:2}
 #model{pointer-events:auto;cursor:pointer}
 #wreath[data-phase="match"] #model,#wreath[data-phase="review"] #model{cursor:default}
+#copy .wreath-mark{
+  position:absolute;transform:translate(-50%,-50%);width:16%;aspect-ratio:1;
+  border-radius:50%;border:max(1px,.13em) solid #fff6d5;
+  background:radial-gradient(circle,#ffe6a92b 42%,#ffda8880 95%);
+  box-shadow:0 0 0 .07em #ab732b,0 0 .62em .16em #ffcf70b3,inset 0 0 .6em #ffda80;
+  display:grid;place-items:center;cursor:default
+}
+#copy .wreath-mark:before{content:"";width:33%;aspect-ratio:1;background:#fff4cb;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.choosing #copy .wreath-mark{cursor:pointer}
+.choosing #copy .wreath-mark:hover,#copy .wreath-mark:focus-visible{background-color:#ffdf8c66}
 #copy button.toy{pointer-events:auto;cursor:grab;touch-action:none;border-radius:38%}
 #copy .toy.moving{opacity:.2}
 #copy .toy[aria-pressed=true]{filter:drop-shadow(0 0 .22em white) drop-shadow(0 0 .4em #ffd44d)}

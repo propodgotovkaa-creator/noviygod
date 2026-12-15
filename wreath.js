@@ -20,7 +20,7 @@
   const undo=$('#undo'),finish=$('#finish');
   const memorySteps=[
     'Запомни украшения на левом венке и нажми «Спрятать».',
-    'Укрась правый венок по памяти. Чтобы взглянуть на образец, нажми «Подсказка».',
+    'По памяти развесь игрушки на светящихся кружках справа. Если забудешь, нажми «Подсказка».',
     'Когда все игрушки будут на венке, нажми «Проверить». Украшения можно переставлять.'
   ];
   const artSteps=[
@@ -90,7 +90,7 @@
     board.classList.toggle('choosing',!!chosen);
     if(button){
       button.setAttribute('aria-pressed','true');
-      status(names[+button.dataset.toy]+'. Выбери место на венке.');
+      status(names[+button.dataset.toy]+(free()?'. Выбери место на венке.':'. Выбери светящийся кружок.'));
     }
   }
   function resetDrag(){
@@ -134,6 +134,7 @@
       const a=angle*Math.PI/180;
       return {id,x:center+214*Math.sin(a),y:center-207*Math.cos(a)};
     });
+    if(!free())alignSavedPieces();
     board.style.setProperty('--size',(free()?115:slots.length>=5?134:142)/16.72);
     slots.forEach(slot=>mount(model,slot));
     const order=[[2,0,1],[1,3,0,2],[2,1,3,0],[1,4,2,0,3],[3,0,4,2,1,5],[4,3,2,0,5,1]][state.round];
@@ -149,10 +150,37 @@
     renderBoard();
   }
 
-  // No placement is evaluated before the explicit check.
+  const samePlace=(a,b)=>a.x===b.x&&a.y===b.y;
+  // Older saves allowed arbitrary angles. Keep each toy on a distinct mark,
+  // settling the closest pairs first without consulting the solution.
+  function alignSavedPieces(){
+    const open=new Set(slots);
+    const pending=new Set(state.placed);
+    const pairs=slots.flatMap(s=>state.placed.map(p=>({s,p,d:distance(s,p)})));
+    for(const {s,p} of pairs.sort((a,b)=>a.d-b.d)){
+      if(!open.has(s)||!pending.has(p))continue;
+      p.x=s.x;p.y=s.y;
+      open.delete(s);pending.delete(p);
+    }
+  }
   function matches(p){
-    const target=slots.find(s=>s.id===p.id);
-    return distance(p,target)<=103 && !slots.some(s=>distance(p,s)<distance(p,target));
+    return slots.some(s=>samePlace(p,s)&&p.id===s.id);
+  }
+  function showMarks(){
+    slots.forEach((s,i)=>{
+      if(state.placed.some(p=>samePlace(p,s)))return;
+      const mark=document.createElement('button');
+      mark.className='wreath-mark';
+      mark.style.left=percent(s.x);
+      mark.style.top=percent(s.y);
+      mark.setAttribute('aria-label','Место для игрушки '+(i+1));
+      mark.onclick=()=>{
+        if(!chosen||drag)return;
+        const box=mark.getBoundingClientRect();
+        dropAt(chosen,box.left+box.width/2,box.top+box.height/2);
+      };
+      copy.append(mark);
+    });
   }
   function renderBoard(movedId){
     const {phase,placed}=state;
@@ -164,10 +192,12 @@
     for(const el of shelf.children)el.disabled=placed.some(p=>p.id===+el.dataset.toy);
     copy.replaceChildren();
     copy.classList.toggle('complete',success||finished);
+    if(!free())showMarks();
     for(const p of placed){
       const item=mount(copy,p);
       if(review&&!matches(p))item.classList.add('misplaced');
-      if(movedId===p.id&&!reduced.matches)item.animate([{scale:.8},{scale:1.08},{scale:1}],{duration:260});
+      if(movedId===p.id&&!reduced.matches)item.animate(
+        [.8,1.08,1].map(scale=>({transform:'translate(-50%,-50%) scale('+scale+')'})),{duration:260});
     }
     $('.bar h2').textContent=free()?(finished?'Твой праздничный венок':'Укрась венок по-своему'):'Новогодние венки';
     if(free()){
@@ -300,22 +330,19 @@
     const p={id,x:(x-box.left)*diameter/box.width,y:(y-box.top)*diameter/box.height};
     const radius=Math.hypot(p.x-center,p.y-center);
     const old=state.placed.find(v=>v.id===id);
-    // Only the silhouette of the branches matters. Never use the solution
-    // to guide a drop, and preserve arbitrary angles in the creative round.
-    if(radius<111||radius>310){
-      if(old && (free()?Math.abs(p.x-center)>344:p.y>597)){
-        remove(id);
-        return true;
-      }
-      choose(null);
-      return false;
+    if(old && (free()?Math.abs(p.x-center)>344:p.y>597)){
+      remove(id);
+      return true;
     }
-    if(!free()){
-      const factor=211/radius;
-      p.x=center+(p.x-center)*factor;
-      p.y=center+(p.y-center)*factor;
+    if(free()){
+      if(radius<111||radius>310){choose(null);return false;}
+    }else{
+      // Snap by proximity only. The toy's identity matters only on «Проверить».
+      const mark=slots.reduce((a,b)=>distance(p,a)<=distance(p,b)?a:b);
+      if(distance(p,mark)>128){choose(null);return false;}
+      p.x=mark.x;p.y=mark.y;
     }
-    const near=state.placed.find(v=>v.id!==id&&distance(v,p)<(free()?33:87));
+    const near=state.placed.find(v=>v.id!==id&&(free()?distance(v,p)<33:samePlace(v,p)));
     let next=state.placed.filter(v=>v!==old&&v!==near);
     if(near){
       // Dropping on another toy swaps them, or returns the old one to the shelf.
