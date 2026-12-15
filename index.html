@@ -14,6 +14,7 @@
       <img id="award" src="assets/star.webp" alt="Гирлянда собрана" hidden>
       <img id="wreathAward" src="assets/star.webp" alt="Венки украшены" hidden>
       <img id="giftAward" src="assets/star.webp" alt="Подарки упакованы" hidden>
+      <img id="iceAward" src="assets/star.webp" alt="Снеговик дома" hidden>
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
@@ -33,6 +34,7 @@
       <img id="doors" src="assets/doors.webp" hidden alt="" draggable="false">
       <img id="atelier" src="assets/atelier.webp" alt="" draggable="false">
       <img id="giftRoom" src="assets/giftroom.webp" hidden alt="" draggable="false">
+      <img id="snowfield" src="assets/snowfield.webp" hidden alt="" draggable="false">
       <div class="bar">
         <button id="leave" class="porcelain">На площадь</button>
         <h2>Запутанная гирлянда</h2>
@@ -73,6 +75,17 @@
         <div id="boxes" role="group" aria-label="Коробки"></div>
         <div id="presents" role="group" aria-label="Подарки"></div>
       </div>
+      <div id="maze" hidden>
+        <img id="frost" src="assets/frost.webp" hidden alt="">
+        <div id="firbank" aria-hidden="true"></div>
+        <canvas id="iceBoard" width="1672" height="941" aria-hidden="true"></canvas>
+        <div id="tracks" aria-hidden="true"></div>
+        <div id="cottage" role="img" aria-label="Домик снеговика">
+          <i class="warm left"></i><i class="warm right"></i>
+          <i class="entrance"></i><i class="shutter"></i>
+        </div>
+        <button id="snowman" aria-label="Снеговик. Веди по дорожке или нажимай стрелки на клавиатуре"><i></i></button>
+      </div>
       <dialog id="rules" aria-labelledby="ruleTitle" aria-describedby="steps">
         <img class="crest" src="assets/star.webp" alt="">
         <h2 id="ruleTitle">Как играть</h2>
@@ -108,5 +121,7 @@
   <script src="garland.js"></script>
   <script src="wreath.js"></script>
   <script src="gifts.js"></script>
+  <script src="ice.js"></script>
+  <script src="maze.js"></script>
 </body>
 </html>

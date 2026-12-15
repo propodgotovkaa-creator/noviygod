@@ -13,8 +13,7 @@
     [0,1,3,6,7,8],
     [12,13,14,18,19,22],
     [2,4,5,9,10,11,20,21,23],
-    [0,5,6,9,15,16,19,23],
-    [1,2,4,7,8,10,12,14,17,18,21,22]
+    [1,2,4,7,8,10,15,16,17,18,21,22]
   ];
   const shape=id=>Math.floor(id/6);
   const key='noviygod.gifts.v1';
@@ -33,6 +32,17 @@
   function restore(){
     try{
       const s=JSON.parse(localStorage.getItem(key));
+      // The former fifth round is now fourth. Preserve packed items by shape.
+      if(s?.round===4){
+        const update=id=>id===12?15:id===14?16:id;
+        s.round=3;
+        s.order=s.order.map(update);
+        s.packed=s.packed.map(update);
+      }else if(s?.round===3&&s.order.length===8){
+        const final=fresh(3,!!s.won);
+        if(s.packed.length<8)final.packed=final.order.filter(id=>s.packed.includes(id));
+        return final;
+      }
       if(s&&Number.isInteger(s.round)&&rounds[s.round]&&typeof s.won==='boolean'&&
         [s.order,s.packed].every(list=>Array.isArray(list)&&new Set(list).size===list.length&&
           list.every(id=>rounds[s.round].includes(id)))&&s.order.length===rounds[s.round].length)return s;

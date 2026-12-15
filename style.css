@@ -216,3 +216,38 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 #reward.packed-reward{place-items:end center;padding-bottom:5.8%;background:none}
 #reward.packed-reward>div{padding-top:calc(2.7 * var(--u))}
 #reward.packed-reward #praise{font-size:calc(2.55 * var(--u));margin-bottom:.4em}
+
+/* Top-down winter garden */
+#iceAward{width:4.3%;height:auto;left:11.85%;top:51%;filter:drop-shadow(0 .12em .14em #64391299)}
+#maze,#tracks{position:absolute;inset:0;touch-action:none}
+#maze{cursor:pointer}
+#maze.guiding,#maze.guiding #snowman{cursor:grabbing}
+#maze #iceBoard,#tracks,#cottage{pointer-events:none}
+#cottage,#snowman{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%)}
+#snowman{cursor:grab;touch-action:none;border-radius:44%;transform-origin:0 0}
+#snowman:focus-visible{outline-color:#224277}
+#snowman:before{content:"";position:absolute;inset:85% 25% -3%;background:radial-gradient(ellipse,#22335488,transparent 71%)}
+#snowman i,#cottage,#cottage .shutter{background:url("assets/snowfolk.webp") no-repeat 0 0/200% 200%}
+#snowman i{position:absolute;inset:0;transform-origin:50% 85%;filter:drop-shadow(.045em .075em .045em #1d336c66)}
+#snowman i{transform:translateY(var(--lift,0%)) rotate(var(--lean,0deg)) scaleX(var(--face,1))}
+#snowman[data-look="west"] i,#snowman[data-look="east"] i{background-position:100% 0}
+#snowman[data-look="west"] i{--face:-1}
+#snowman[data-look="north"] i{background:url("assets/snowback.webp") no-repeat center/contain}
+#firbank i{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%) scaleX(var(--mirror,1));background:url("assets/snowfolk.webp") no-repeat 100% 100%/200% 200%;filter:drop-shadow(.11em .23em .15em #29467f55)}
+#cottage{background-position:0 100%;filter:drop-shadow(.1em .18em .11em #14254c70)}
+#cottage i{position:absolute}
+#cottage .warm,#cottage .entrance{opacity:0;background:radial-gradient(ellipse at 50% 75%,#ffffd3,#ffd26c 52%,#f18b2c 99%);box-shadow:0 0 .45em .14em #ffb035b0;transition:opacity .55s}
+#cottage .warm{width:15.4%;height:15.5%;top:60%;border-radius:32% 32% 12% 12%}
+#cottage .warm:before,#cottage .warm:after{content:"";position:absolute;background:#a76c27}
+#cottage .warm:before{inset:46% 0}
+#cottage .warm:after{inset:0 46%}
+#cottage .left{left:17.6%}
+#cottage .right{left:71.1%}
+#cottage .entrance{inset:54.6% 35.9% 10.3% 39.4%;border-radius:50% 50% 0 0/35% 35% 0 0}
+#cottage .shutter{inset:0;background-position:0 100%;clip-path:polygon(39.2% 90%,39.2% 67%,40% 62%,43% 57%,48% 54.5%,53% 54%,59% 56%,63% 62%,64.3% 67%,64.3% 90%);transform-origin:39% 75%;transition:transform .62s ease}
+#maze.arrived .shutter{transform:perspective(360px) rotateY(-84deg)}
+#maze.arrived .warm,#maze.arrived .entrance{opacity:1}
+#maze.arrived #snowman{transition:transform .45s ease;transform:translate(0,25%) scale(.48) translate(-50%,-50%)}
+#maze.inside-home #snowman{transition:transform .58s ease-in,opacity .28s .29s;transform:translate(1%,20%) scale(.18) translate(-50%,-50%);opacity:0}
+#tracks i{position:absolute;aspect-ratio:1.5;border-radius:55%;translate:-50% -50%;background:#52749b66;box-shadow:inset 1px 1px 2px #243c6838,0 1px 1px white;animation:footfall 2.1s linear forwards}
+@keyframes footfall{65%{opacity:.85}100%{opacity:0}}
