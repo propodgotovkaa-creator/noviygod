@@ -29,17 +29,11 @@ h1{font-size:calc(2.38 * var(--u));letter-spacing:-.028em}
 h2{font-size:calc(4.1 * var(--u));text-wrap:balance}
 .ornament{width:1.65em;height:1.65em;display:block;margin:0 auto 1.1em;background:linear-gradient(115deg,#c58939,#fff2c2 55%,#c18a40);clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%)}
 p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-wrap:balance;color:#fff6e8}
-#back,#full,.porcelain{border-radius:3em;border:1px solid #a37539;box-shadow:inset 0 0 0 .09em #ffe6af,inset 0 0 0 .15em #c19451,0 .19em .3em #0b102745;transition:filter .2s,scale .2s}
+#back,.porcelain{border-radius:3em;border:1px solid #a37539;box-shadow:inset 0 0 0 .09em #ffe6af,inset 0 0 0 .15em #c19451,0 .19em .3em #0b102745;transition:filter .2s,scale .2s}
 #back{color:var(--ink);padding:.7em 1.6em;font-size:calc(1.9 * var(--u));background:linear-gradient(#fff9eb,#ecdbcf);min-height:min(44px,7vw)}
 #back:before,#leave:before{content:"";display:inline-block;width:.4em;height:.4em;transform:rotate(-45deg);border:solid currentColor;border-width:.1em 0 0 .1em;margin:0 .6em .07em 0}
-#full{position:absolute;right:1.5%;bottom:2.4%;width:clamp(36px,4.15 * var(--u),80px);aspect-ratio:1;background:radial-gradient(ellipse at 45% 10%,#324773,#14203f);color:var(--cream);display:grid;grid-template-columns:1fr 1fr;gap:15%;padding:1.08%;font-size:clamp(12px,1.2 * var(--u),22px)}
-#full i{border:solid;border-width:max(1.6px,.135em) 0 0 max(1.6px,.135em)}
-#full i:nth-child(2){transform:rotate(90deg)}
-#full i:nth-child(3){transform:rotate(-90deg)}
-#full i:nth-child(4){transform:rotate(180deg)}
-#full.exit i{rotate:180deg}
-@media(hover:hover){#back:hover,#full:hover{filter:brightness(1.09);scale:1.04}}
-#back:active,#full:active{scale:.96}
+@media(hover:hover){#back:hover{filter:brightness(1.09);scale:1.04}}
+#back:active{scale:.96}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Garland workshop */

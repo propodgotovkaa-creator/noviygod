@@ -1,7 +1,7 @@
 'use strict';
 const $ = selector => document.querySelector(selector);
 const stage = $('main'), scene = $('#scene'), art = $('#square'), nav = $('nav');
-const visit = $('#visit'), back = $('#back'), full = $('#full'), hint = $('#hint');
+const visit = $('#visit'), back = $('#back'), hint = $('#hint');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const W = 1672, H = 941;
 const canvas = $('canvas'), ctx = canvas.getContext('2d');
@@ -125,21 +125,6 @@ document.addEventListener('keydown', e=>{
     homes[i<0?0:(i+delta+homes.length)%homes.length].button.focus({preventScroll:true});
   }
 });
-const root = document.documentElement;
-if (document.fullscreenEnabled || document.webkitFullscreenEnabled) {
-  full.hidden=false;
-  const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
-  full.onclick=async()=>{
-    try {
-      if (isFull()) await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
-      else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
-    } catch { full.hidden=true; }
-  };
-  for(const event of ['fullscreenchange','webkitfullscreenchange']) document.addEventListener(event,()=>{
-    full.classList.toggle('exit',!!isFull());
-    full.setAttribute('aria-label',isFull()?'Выйти из полного экрана':'На весь экран');
-  });
-}
 
 // Draw the changing light in the same coordinate system as the porcelain.
 function softSpot(color, falloff) {
