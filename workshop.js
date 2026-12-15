@@ -33,6 +33,11 @@ function prepareRound(){
 }
 function showRules(initial){
   game.pause?.();
+  const mode=game.mode;
+  rules.classList.toggle('with-modes',!!mode);
+  $('#ruleTitle').textContent=mode?'Как будешь украшать венок?':'Как играть';
+  $('#modeChoice').hidden=!mode;
+  play.hidden=!!mode;
   $('#steps').replaceChildren(...game.steps.map(text=>{
     const li=document.createElement('li');
     li.textContent=text;
@@ -40,16 +45,21 @@ function showRules(initial){
   }));
   play.textContent=initial?(game.resume()?'Продолжить игру':'Начать игру'):'Вернуться к игре';
   game.field.inert=true;
-  rules.oncancel=e=>{e.preventDefault();if(initial)leaveHouse();else play.click();};
+  rules.oncancel=e=>{e.preventDefault();if(initial)leaveHouse();else resumePlay();};
   rules.showModal();
-  play.focus({preventScroll:true});
+  const first=mode?$(mode==='sample'?'#byExample':'#byMemory'):play;
+  first.focus({preventScroll:true});
 }
-play.onclick=()=>{
-  const keyboard=play.matches(':focus-visible');
+function resumePlay(mode){
+  const keyboard=rules.querySelector(':focus-visible');
+  if(mode)game.chooseMode(mode);
   rules.close();
   game.field.inert=false;
   if(keyboard) game.field.querySelector('button:enabled')?.focus({preventScroll:true});
-};
+}
+play.onclick=()=>resumePlay();
+$('#byMemory').onclick=()=>resumePlay('memory');
+$('#byExample').onclick=()=>resumePlay('sample');
 help.onclick=()=>showRules(false);
 $('#return').onclick=leaveHouse;
 $('#leave').onclick=leaveHouse;

@@ -7,30 +7,30 @@
     'Ягоды','Леденец','Лошадка','Паровозик'];
   // Each pair gives the ornament and clockwise degrees from twelve o'clock.
   const patterns=[
-    [[4,0],[10,120],[1,240]],
+    [[4,0],[10,108],[2,180],[1,252]],
     [[8,0],[12,90],[14,180],[7,270]],
     [[0,42],[13,137],[1,225],[11,317]],
-    [[5,0],[7,68],[9,141],[12,202],[4,277]],
-    [[3,20],[0,76],[6,137],[15,195],[1,250],[10,305]],
-    [[8,335],[5,32],[13,88],[9,156],[4,218],[7,281]],
+    [[5,0],[7,78],[9,164],[4,268]],
+    [[3,20],[0,89],[6,155],[15,225],[10,299]],
+    [[8,330],[5,38],[13,105],[9,171],[4,249]],
   ];
   const freeRound=patterns.length;
   const key='noviygod.wreath.memory.v1';
   const peek=$('#peek'), check=$('#check'), result=$('#result');
   const undo=$('#undo'),finish=$('#finish');
-  const memorySteps=[
-    'Запомни украшения на левом венке и нажми «Спрятать».',
-    'По памяти развесь игрушки на светящихся кружках справа. Если забудешь, нажми «Подсказка».',
-    'Когда все игрушки будут на венке, нажми «Проверить». Украшения можно переставлять.'
+  const wreathSteps=[
+    'Укрась правый венок так же, как левый. Перетащи игрушки на светящиеся кружки.',
+    'Нажми «Проверить» и сравни венки. Если что-то перепуталось, поменяй игрушки местами.'
   ];
   const artSteps=[
     'Укрась венок по-своему! Выбери любые игрушки с полок.',
     'Перетащи украшение на ветку. Чтобы снять его, верни на полку.',
     'Когда тебе понравится твой венок, нажми «Готово».'
   ];
-  const initial=won=>({round:0,won,phase:'study',placed:[]});
+  const initial=won=>({round:0,won,mode:'memory',phase:'study',placed:[]});
   let state=initial(false);
   const free=()=>state.round===freeRound;
+  const sample=()=>state.mode==='sample';
   function resume(){
     try {
       const saved=JSON.parse(localStorage.getItem(key));
@@ -38,10 +38,19 @@
         state.won=JSON.parse(localStorage.getItem('noviygod.wreath.v1'))?.won===true;
         return;
       }
-      const {round,phase,placed,won}=saved;
+      const {round,phase,won}=saved;
       const ids=round===freeRound?names.map((_,i)=>i):patterns[round].map(([id])=>id);
-      if(!Number.isInteger(round)||typeof won!=='boolean'||!Array.isArray(placed))return;
+      if(!Number.isInteger(round)||typeof won!=='boolean'||!Array.isArray(saved.placed))return;
       if(!(round===freeRound?['art','finished']:['study','recall','match']).includes(phase))return;
+      // Keep progress from the previous layouts, including already solved rounds.
+      if(!saved.mode){
+        saved.mode='memory';
+        if([0,3,4,5].includes(round)){
+          saved.placed=phase==='match'?makeSlots(round):saved.placed.filter(p=>ids.includes(p.id));
+          if(phase==='recall')saved.phase='study';
+        }
+      }
+      const {placed}=saved;
       if(new Set(placed.map(p=>p.id)).size!==placed.length)return;
       if(placed.some(p=>!ids.includes(p.id)||!Number.isFinite(p.x)||!Number.isFinite(p.y)||
         Math.hypot(p.x-306,p.y-306)>310))return;
@@ -59,9 +68,9 @@
     try{localStorage.setItem(key,JSON.stringify({...state,phase}));}catch{}
     award();
   }
+  const diameter=612, center=306;
   resume();
   award();
-  const diameter=612, center=306;
   const percent=n=>n*100/diameter+'%';
   const status=message=>$('#feedback').textContent=message;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -116,6 +125,12 @@
     button.onclick=e=>{if(e.detail===0 && editable())select(button);};
     return button;
   }
+  function makeSlots(round){
+    return (patterns[round]||[]).map(([id,angle])=>{
+      const a=angle*Math.PI/180;
+      return {id,x:center+214*Math.sin(a),y:center-207*Math.cos(a)};
+    });
+  }
   function draw(){
     resetDrag();
     history.length=0;
@@ -130,14 +145,11 @@
     copy.setAttribute('aria-label',free()?'Твой венок':'Правый венок');
     model.replaceChildren();
     shelf.replaceChildren();
-    slots=(patterns[state.round]||[]).map(([id,angle])=>{
-      const a=angle*Math.PI/180;
-      return {id,x:center+214*Math.sin(a),y:center-207*Math.cos(a)};
-    });
+    slots=makeSlots(state.round);
     if(!free())alignSavedPieces();
     board.style.setProperty('--size',(free()?115:slots.length>=5?134:142)/16.72);
     slots.forEach(slot=>mount(model,slot));
-    const order=[[2,0,1],[1,3,0,2],[2,1,3,0],[1,4,2,0,3],[3,0,4,2,1,5],[4,3,2,0,5,1]][state.round];
+    const order=[[3,0,2,1],[1,3,0,2],[2,1,3,0],[1,3,2,0],[3,0,4,2,1],[4,3,2,0,1]][state.round];
     const ids=free()?names.map((_,i)=>i):order.map(i=>slots[i].id);
     ids.forEach((id,i)=>{
       const button=control(id);
@@ -185,7 +197,7 @@
   function renderBoard(movedId){
     const {phase,placed}=state;
     board.dataset.phase=phase;
-    const hidden=phase==='recall';
+    const hidden=phase==='recall'&&!sample();
     const review=phase==='review',success=phase==='match',finished=phase==='finished';
     model.hidden=free()||hidden;
     shelf.inert=copy.inert=!editable();
@@ -207,13 +219,14 @@
       finish.disabled=!placed.length;
       return;
     }
-    $('#studyText').textContent=success?'Образец':review?'Сравни':hidden?'':phase==='peek'?'Подсказка':'Запомни';
-    peek.hidden=review||success;
+    $('#studyText').textContent=review?'Сравни':success||sample()?'Образец':hidden?'':phase==='peek'?'Подсказка':'Запомни';
+    peek.hidden=review||success||sample();
+    model.style.cursor=peek.hidden?'default':'pointer';
     peek.textContent=hidden?'Подсказка':'Спрятать';
     result.textContent=success?'Верно!':review?'Верно '+placed.filter(matches).length+' из '+slots.length:
       phase==='study'?'':placed.length+' из '+slots.length;
     check.hidden=phase==='study'||phase==='peek';
-    check.disabled=hidden&&placed.length<slots.length;
+    check.disabled=phase==='recall'&&placed.length<slots.length;
     check.textContent=success?'Дальше':review?'Исправить':'Проверить';
   }
   function change(phase){
@@ -231,7 +244,7 @@
   check.onclick=()=>{
     if(state.phase==='match'){
       state={...state,round:state.round+1,placed:[]};
-      state.phase=free()?'art':'study';
+      state.phase=free()?'art':sample()?'recall':'study';
       save();draw();
       if(free()) showRules(true);
       return;
@@ -270,7 +283,7 @@
     status('Венок готов! На домике появилась звезда.');
   };
   $('#editArt').onclick=()=>change('art');
-  $('#replay').onclick=()=>{state=initial(state.won);save();draw();};
+  $('#replay').onclick=()=>{state=initial(state.won);save();draw();showRules(true);};
 
   function begin(e){
     if(!editable()||drag||rules.open||e.button!==0||!e.isPrimary)return;
@@ -358,7 +371,13 @@
   window.addEventListener('blur',resetDrag);
   homes[1].game={
     field:board,background:$('#doors'),draw,
-    get steps(){return free()?artSteps:memorySteps;},
+    get steps(){return free()?artSteps:wreathSteps;},
+    get mode(){return free()?null:state.mode;},
+    chooseMode(mode){
+      if(free()||mode===state.mode)return;
+      state.mode=mode;
+      change(state.phase==='match'?'match':sample()?'recall':'study');
+    },
     resume:()=>free()?state.placed.length:state.round||state.phase!=="study",
     pause:resetDrag,close:resetDrag
   };
