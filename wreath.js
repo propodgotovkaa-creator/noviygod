@@ -281,6 +281,7 @@
     state.won=true;
     change('finished');
     status('Венок готов! На домике появилась звезда.');
+    leaveHouse();
   };
   $('#editArt').onclick=()=>change('art');
   $('#replay').onclick=()=>{state=initial(state.won);save();draw();showRules(true);};

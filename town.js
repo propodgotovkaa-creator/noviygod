@@ -247,6 +247,12 @@ function render(t,dt) {
     homes[1].details.forEach(([x,y],i)=>spot(light,x,y,22,.56+.34*Math.sin(t*3+i)));
     ctx.globalCompositeOperation='source-over';
   }
+  if (!$('#giftAward').hidden) {
+    ctx.globalCompositeOperation='screen';
+    spot(white,1328,117,52,.28+.11*Math.cos(t*2));
+    homes[2].details.forEach(([x,y],i)=>spot(light,x,y,29,.62+.3*Math.sin(t*3+i)));
+    ctx.globalCompositeOperation='source-over';
+  }
   if (target && !active && focused===target){
     ctx.globalAlpha=.96;
     ctx.strokeStyle='#142643';

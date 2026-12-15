@@ -13,6 +13,7 @@
       <img id="square" src="assets/square.webp" alt="Заснеженная площадь с фарфоровой ёлкой и пятью домиками" draggable="false">
       <img id="award" src="assets/star.webp" alt="Гирлянда собрана" hidden>
       <img id="wreathAward" src="assets/star.webp" alt="Венки украшены" hidden>
+      <img id="giftAward" src="assets/star.webp" alt="Подарки упакованы" hidden>
       <canvas aria-hidden="true"></canvas>
     </div>
     <nav aria-label="Выбери домик"></nav>
@@ -31,6 +32,7 @@
     <section id="workshop" aria-label="Запутанная гирлянда" hidden>
       <img id="doors" src="assets/doors.webp" hidden alt="" draggable="false">
       <img id="atelier" src="assets/atelier.webp" alt="" draggable="false">
+      <img id="giftRoom" src="assets/giftroom.webp" hidden alt="" draggable="false">
       <div class="bar">
         <button id="leave" class="porcelain">На площадь</button>
         <h2>Запутанная гирлянда</h2>
@@ -67,6 +69,10 @@
         <div id="copy" class="ring" role="group" aria-label="Укрась этот венок"></div>
         <div id="shelf" role="group" aria-label="Украшения"></div>
       </div>
+      <div id="packing" hidden>
+        <div id="boxes" role="group" aria-label="Коробки"></div>
+        <div id="presents" role="group" aria-label="Подарки"></div>
+      </div>
       <dialog id="rules" aria-labelledby="ruleTitle" aria-describedby="steps">
         <img class="crest" src="assets/star.webp" alt="">
         <h2 id="ruleTitle">Как играть</h2>
@@ -101,5 +107,6 @@
   <script src="workshop.js"></script>
   <script src="garland.js"></script>
   <script src="wreath.js"></script>
+  <script src="gifts.js"></script>
 </body>
 </html>
