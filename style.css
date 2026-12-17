@@ -295,21 +295,15 @@ p{font-size:calc(1.91 * var(--u));line-height:1.4;margin:1.15em auto 1.8em;text-
 #tree:focus-visible{background:radial-gradient(ellipse,#ffe5956b,transparent 72%)}
 .inside #tree,.inside #credits{display:none}
 #festivity{pointer-events:none;z-index:4}
-.music,.fullscreen{position:absolute;padding:0;display:grid;place-items:center;z-index:3;height:clamp(36px,4.15 * var(--u),80px);min-width:clamp(36px,4.15 * var(--u),80px)}
-.music svg,.fullscreen svg{width:calc(2.35 * var(--u));min-width:20px;max-width:44px;aspect-ratio:1}
+.music{position:absolute;padding:0;display:grid;place-items:center;z-index:3;height:clamp(36px,4.15 * var(--u),80px);min-width:clamp(36px,4.15 * var(--u),80px)}
+.music svg{width:calc(2.35 * var(--u));min-width:20px;max-width:44px;aspect-ratio:1}
 .music[aria-pressed=true] .mute,.music span{display:none}
 #sound{left:1.5%;bottom:2.4%}
-#rules .music{left:calc(2.4 * var(--u))}
-#rules .fullscreen{right:calc(2.4 * var(--u))}
-#rules .music,#rules .fullscreen{bottom:calc(2.35 * var(--u));width:calc(3.75 * var(--u));height:calc(3.75 * var(--u));min-width:0}
-#rules .music svg,#rules .fullscreen svg{min-width:0}
-body:has(#rules[open]) :is(#sound,#expand){visibility:hidden}
-main:not(.inside) :is(#sound,#expand){display:flex;padding:0 .82em 0 .62em;gap:.48em;font-size:calc(1.25 * var(--u))}
-.fullscreen span{display:none}
-#expand{right:1.5%;bottom:2.4%}
-.inside #expand{top:1%;bottom:auto}
-main:not(.inside) :is(#sound,#expand) span{display:inline}
-#screenNotice{position:absolute;z-index:5;bottom:14%;left:50%;transform:translateX(-50%);padding:.7em 1em;border:1px solid var(--gilt);border-radius:1em;background:var(--ink);color:var(--cream);text-align:center;pointer-events:none;font-size:max(12px,1.45 * var(--u));width:max-content;max-width:95%}
+#rules .music{bottom:calc(2.35 * var(--u));left:calc(2.4 * var(--u));width:calc(3.75 * var(--u));height:calc(3.75 * var(--u));min-width:0}
+#rules .music svg{min-width:0}
+body:has(#rules[open]) #sound{visibility:hidden}
+main:not(.inside) #sound{display:flex;padding:0 .82em 0 .62em;gap:.48em;font-size:calc(1.25 * var(--u))}
+main:not(.inside) #sound span{display:inline}
 #credits{position:absolute;left:16%;bottom:3.9%;z-index:3}
 #credits summary{list-style:none;cursor:pointer;width:calc(2.55 * var(--u));aspect-ratio:1;display:grid;place-items:center;background:#fff7e8d9;border:1px solid #916633;border-radius:50%;font:italic bold calc(1.65 * var(--u)) Georgia,serif}
 #credits summary::-webkit-details-marker{display:none}

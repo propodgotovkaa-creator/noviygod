@@ -1,53 +1,26 @@
 'use strict';
 
 (() => {
-  const root = document.documentElement;
-  const controls = document.querySelectorAll('.fullscreen');
-  const expanded = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const enter = 'M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5';
-  const exit = 'M4 9h5V4 M20 9h-5V4 M9 20v-5H4 M15 20v-5h5';
+  if (window.self === window.top) return;
 
-  function sync() {
-    const full = expanded();
-    for (const button of controls) {
-      button.title = full ? 'Выйти из полноэкранного режима' : 'На весь экран';
-      button.setAttribute('aria-label', button.title);
-      button.querySelector('path').setAttribute('d', full ? exit : enter);
-      button.querySelector('span').textContent = full ? 'Свернуть' : 'На весь экран';
-    }
-  }
+  // Older embeds can be recognised by the viewer's origin. The explicit
+  // parameter also works when the presentation hides the referrer.
+  const sources = [document.referrer, ...(location.ancestorOrigins || [])];
+  const genially = sources.some(url => /^https?:\/\/([\w-]+\.)*(genially\.com|genial\.ly)([/:]|$)/i.test(url));
+  if (!genially && new URLSearchParams(location.search).get('embed') !== 'genially') return;
+  if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) return;
 
-  let timer;
-  const notice = document.createElement('div');
-  notice.id = 'screenNotice';
-  notice.setAttribute('role', 'status');
-  async function toggle(event) {
-    const parent = event.currentTarget.parentElement;
-    clearTimeout(timer);
-    notice.remove();
+  // Request once, while the first click still has user activation.
+  // The same click can open a house, even if fullscreen is declined.
+  nav.addEventListener('click', async () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement ||
+        matchMedia('(display-mode: fullscreen)').matches) return;
+    const root = document.documentElement;
     try {
-      if (expanded()) {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else await document.webkitExitFullscreen();
-      } else if (root.requestFullscreen) {
-        await root.requestFullscreen({navigationUI: 'hide'});
-      } else {
-        await root.webkitRequestFullscreen();
-      }
+      if (root.requestFullscreen) await root.requestFullscreen({navigationUI: 'hide'});
+      else if (root.webkitRequestFullscreen) await root.webkitRequestFullscreen();
     } catch {
-      notice.textContent = window.top !== window && !expanded()
-        ? 'Включите полный экран в меню презентации.'
-        : 'Браузер не разрешил переключить экран.';
-      parent.append(notice);
-      timer = setTimeout(() => notice.remove(), 4500);
+      // Keep playing inside the slide when the browser refuses the request.
     }
-  }
-
-  for (const button of controls) {
-    button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg><span></span>';
-    button.addEventListener('click', toggle);
-  }
-  document.addEventListener('fullscreenchange', sync);
-  document.addEventListener('webkitfullscreenchange', sync);
-  sync();
+  }, {capture: true, once: true});
 })();
