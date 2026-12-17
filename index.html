@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#10192e">
   <title>Новогодние задания в фарфоровом городке</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <main aria-label="Новогодние задания в фарфоровом городке">
@@ -124,6 +124,7 @@
           <button id="return">На площадь</button>
         </div>
         <button class="porcelain music" aria-label="Включить музыку" aria-pressed="false"></button>
+        <button class="porcelain fullscreen"></button>
       </dialog>
       <span id="feedback" role="status"></span>
       <div id="reward" hidden>
@@ -138,6 +139,7 @@
     <canvas id="festivity" width="1672" height="941" aria-hidden="true" hidden></canvas>
     <audio id="melody" src="assets/adeste.mp3" loop preload="none"></audio>
     <button id="sound" class="porcelain music" aria-label="Включить музыку" aria-pressed="false"></button>
+    <button id="expand" class="porcelain fullscreen"></button>
     <details id="credits">
       <summary title="О музыке" aria-label="О музыке">i</summary>
       <div>
@@ -149,7 +151,7 @@
     </details>
   </main>
   <script src="town.js"></script>
-  <script src="screen.js"></script>
+  <script src="screen.js?v=2"></script>
   <script src="wires.js"></script>
   <script src="workshop.js"></script>
   <script src="garland.js"></script>
